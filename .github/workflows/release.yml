@@ -12,7 +12,7 @@ on:
       - '*.*.*'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -142,31 +142,6 @@ jobs:
           path: apps/android/build/outputs/dist/${{ env.XBCLIENT_APP_NAME }}-release-${{ github.run_id }}.aab
           if-no-files-found: error
 
-      - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        run: |
-          prev_tag="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
-          {
-            echo "## 更新日志"
-            if [ -n "$prev_tag" ]; then
-              git log --no-merges --pretty=format:'- %s' "${prev_tag}..HEAD"
-              echo ""
-              echo ""
-              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev_tag}...${GITHUB_REF_NAME}"
-            else
-              git log --no-merges -n 20 --pretty=format:'- %s' HEAD
-            fi
-          } > RELEASE_NOTES.md
-      - name: Upload GitHub release notes and Android assets
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            apps/android/build/outputs/dist/${{ env.XBCLIENT_APP_NAME }}-arm64-v8a-release-${{ github.run_id }}.apk
-            apps/android/build/outputs/dist/${{ env.XBCLIENT_APP_NAME }}-release-${{ github.run_id }}.aab
-          body_path: RELEASE_NOTES.md
-
   windows-release:
     name: Windows WinUI 3 native release (x64)
     runs-on: windows-2022
@@ -257,14 +232,6 @@ jobs:
           path: dist/${{ env.XBCLIENT_APP_NAME }}-win-x64-release-${{ github.run_id }}.zip
           if-no-files-found: error
 
-      - name: Publish desktop assets to GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            dist/${{ env.XBCLIENT_APP_NAME }}-win-x64-setup-${{ github.run_id }}.exe
-            dist/${{ env.XBCLIENT_APP_NAME }}-win-x64-release-${{ github.run_id }}.zip
-
   linux-release:
     name: Linux Wayland GTK4 release deb (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
@@ -336,8 +303,33 @@ jobs:
           path: dist/${{ env.XBCLIENT_APP_NAME }}-linux-${{ matrix.arch }}-release-${{ github.run_id }}.deb
           if-no-files-found: error
 
-      - name: Publish Linux deb to GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
+  publish:
+    name: Publish complete release with maintained notes
+    needs: [android-release, windows-release, linux-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
         with:
-          files: dist/${{ env.XBCLIENT_APP_NAME }}-linux-${{ matrix.arch }}-release-${{ github.run_id }}.deb
+          sparse-checkout: docs/releases
+      # Publish once, after the full platform matrix has succeeded.
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+          # APK, AAB and ZIP are already packaged and uploaded with archive: false.
+          skip-decompress: true
+      - name: Verify packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          test -s "$notes"
+          shopt -s nullglob
+          assets=(dist/*.apk dist/*.aab dist/*.exe dist/*.zip dist/*.deb)
+          test "${#assets[@]}" -eq 6
+          for asset in "${assets[@]}"; do test -s "$asset"; done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "$notes" "${assets[@]}"
