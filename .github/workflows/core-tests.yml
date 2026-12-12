@@ -14,4 +14,4 @@ jobs:
         with:
           submodules: recursive
       - run: sudo apt-get update && sudo apt-get install -y cmake pkg-config libclang-dev
-      - run: cargo test --workspace --exclude xbclient-linux
+      - run: cargo test --locked --workspace --exclude xbclient-linux
