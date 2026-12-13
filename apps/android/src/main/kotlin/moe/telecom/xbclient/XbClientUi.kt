@@ -22,11 +22,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
@@ -34,7 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -141,17 +147,19 @@ internal fun AuthSegmentBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .selectableGroup()
             .clip(containerShape)
             .background(MiuixTheme.colorScheme.surfaceContainer)
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         for ((key, label) in items) {
             val active = key == selectedKey
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(32.dp)
+                    .heightIn(min = 48.dp)
                     .clip(itemShape)
                     .then(
                         if (active) {
@@ -162,7 +170,8 @@ internal fun AuthSegmentBar(
                             Modifier
                         }
                     )
-                    .clickable { onSelect(key) },
+                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(key) })
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -170,7 +179,8 @@ internal fun AuthSegmentBar(
                     style = MiuixTheme.textStyles.body2,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (active) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -178,6 +188,7 @@ internal fun AuthSegmentBar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AuthFooterLinks(context: Context, modifier: Modifier = Modifier) {
     val links = listOf(
@@ -188,26 +199,19 @@ internal fun AuthFooterLinks(context: Context, modifier: Modifier = Modifier) {
     if (links.isEmpty()) {
         return
     }
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+    // Legal links wrap as whole items on narrow screens and with larger fonts.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
-        for ((index, link) in links.withIndex()) {
+        for (link in links) {
             Text(
                 text = stringResource(link.first),
                 style = MiuixTheme.textStyles.body2,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { BrowserOpener.open(context, link.second) },
+                modifier = Modifier.clickable { BrowserOpener.open(context, link.second) }.padding(vertical = 12.dp),
             )
-            if (index != links.lastIndex) {
-                Text(
-                    text = " · ",
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
-            }
         }
     }
 }

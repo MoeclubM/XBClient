@@ -89,6 +89,9 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
             ) {
                 InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
                 Text(stringResource(if (authState.browserReady) R.string.panel_authorizing else R.string.auth_preparing))
+                if (authState.browserError.isNotBlank()) {
+                    Text(authState.browserError, color = MiuixTheme.colorScheme.error)
+                }
                 if (authState.browserReady) {
                     Text(stringResource(R.string.auth_browser_hint), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                     Button(
@@ -175,7 +178,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                                     tab = "login"
                                 }
                             },
-                            enabled = !authState.busy && !state.nativeLoginPending,
+                            enabled = !authState.busy,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColorsPrimary(),
                         ) {
@@ -184,7 +187,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                     } else {
                         Button(
                             onClick = { viewModel.loginPxBoard() },
-                            enabled = !state.nativeLoginPending,
+                            enabled = !authState.busy,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColorsPrimary(),
                         ) {

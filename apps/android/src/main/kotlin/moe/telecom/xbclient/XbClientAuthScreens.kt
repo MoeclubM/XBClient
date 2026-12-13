@@ -74,7 +74,7 @@ private fun AuthTopActions(
     ) {
         IconButton(
             onClick = { showLanguageDialog = true },
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier.size(48.dp),
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_language),
@@ -85,7 +85,7 @@ private fun AuthTopActions(
         }
         IconButton(
             onClick = { showThemeDialog = true },
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier.size(48.dp),
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_theme),
