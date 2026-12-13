@@ -29,7 +29,15 @@
         <activity
             android:name=".AuthActivity"
             android:enableOnBackInvokedCallback="true"
+            android:launchMode="singleTask"
             android:exported="true">
+            <!-- Browsers without Auth Tab support return to the existing login task. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="xbclient" android:host="authorize" android:path="/complete" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :apps:android:assembleGithubRelease :apps:android:bundlePlayRelease --build-cache --stacktrace
+          ./gradlew :apps:android:testGithubReleaseUnitTest :apps:android:assembleGithubRelease :apps:android:bundlePlayRelease --build-cache --stacktrace
           apk="$(find apps/android/build/outputs/apk -type f -name '*-arm64-v8a-release.apk' -print -quit)"
           bundle="$(find apps/android/build/outputs/bundle -type f -name '*.aab' -print -quit)"
           test -n "$apk"

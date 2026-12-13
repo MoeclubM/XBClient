@@ -5,8 +5,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -43,6 +43,8 @@ internal data class PxBoardAuthUiState(
     val mfaRequired: Boolean = false,
     val resetSent: Boolean = false,
     val busy: Boolean = false,
+    val browserReady: Boolean = false,
+    val browserError: String = "",
 )
 
 internal fun extractQueryParamOrRaw(raw: String, vararg keys: String): String {
@@ -61,6 +63,7 @@ internal fun extractQueryParamOrRaw(raw: String, vararg keys: String): String {
 
 internal class PxBoardAuthAdapter(
     private val name: String,
+    private val string: (Int) -> String,
     private val scope: CoroutineScope,
     private val state: MutableStateFlow<XbClientUiState>,
     private val persist: suspend (XbClientUiState) -> Unit,
@@ -136,25 +139,25 @@ internal class PxBoardAuthAdapter(
     }
 
     private suspend fun finalizeLogin(token: String, email: String) {
-        state.update {
-            it.copy(
-                authMode = AuthMode.LOGIN,
-                screen = PassScreen.HOME,
-                authData = "PxBoard $token",
-                userEmail = email,
-                nativeLoginPending = false,
-            )
-        }
-        _authState.update { it.copy(mfaRequired = false, busy = false) }
-        persist(state.value)
+        val next = state.value.copy(
+            authMode = AuthMode.LOGIN,
+            screen = PassScreen.HOME,
+            authData = "PxBoard $token",
+            userEmail = email,
+            nativeLoginPending = false,
+        )
+        // MainActivity owns a separate ViewModel and reads DataStore immediately on launch.
+        persist(next)
+        state.value = next
+        _authState.update { it.copy(mfaRequired = false, busy = false, browserError = "") }
         onLogin()
     }
 
     fun loginWithPassword(email: String, password: String, code: String = "") {
         val trimmedEmail = email.trim()
-        if (trimmedEmail.isEmpty() || password.isEmpty() || _authState.value.busy) return
+        if (trimmedEmail.isEmpty() || password.isEmpty() || _authState.value.busy || state.value.nativeLoginPending) return
+        _authState.update { it.copy(busy = true, browserError = "") }
         scope.launch(Dispatchers.IO) {
-            _authState.update { it.copy(busy = true) }
             try {
                 val body = JSONObject()
                     .put("email", trimmedEmail)
@@ -236,44 +239,83 @@ internal class PxBoardAuthAdapter(
     }
 
     private var loginJob: Job? = null
-    private var loginAttempt = 0
-    fun cancelLogin() { loginAttempt++; loginJob?.cancel(); state.update { it.copy(nativeLoginPending = false) } }
-    fun login(providerId: String? = null) {
+    private var pending: PxBoardLoginRequest? = null
+
+    fun cancelLogin() {
+        loginJob?.cancel()
+        loginJob = null
+        pending = null
+        state.update { it.copy(nativeLoginPending = false) }
+        _authState.update { it.copy(browserReady = false, browserError = "") }
+    }
+
+    fun reopenLogin() {
+        pending?.let { open(it.url) }
+    }
+
+    fun handleBrowserReturn(uri: Uri) {
+        if (pending?.acceptReturn(uri.toString()) != true && !state.value.isLoggedIn) {
+            _authState.update { it.copy(browserError = string(R.string.auth_wrong_request)) }
+        }
+    }
+
+    fun browserUnavailable(reason: String) {
         cancelLogin()
-        val attempt = loginAttempt
-        loginJob = scope.launch(Dispatchers.IO) {
-            state.update { it.copy(nativeLoginPending = true) }
+        _authState.update { it.copy(browserError = reason) }
+    }
+
+    fun login(providerId: String? = null) {
+        if (state.value.nativeLoginPending || _authState.value.busy) return
+        state.update { it.copy(nativeLoginPending = true) }
+        _authState.update { it.copy(browserError = "") }
+        // Own the request on the main dispatcher. Network responses from a cancelled
+        // request cannot resume into a later login, even if the blocking call finishes late.
+        loginJob = scope.launch {
             try {
                 val proof = UUID.randomUUID().toString() + UUID.randomUUID().toString()
                 val challenge = MessageDigest.getInstance("SHA-256").digest(proof.toByteArray()).joinToString("") { "%02x".format(it) }
-                val flow = PxBoardApi.rpc(
-                    "core",
-                    "auth.authorizeCreate",
-                    body = JSONObject().put("name", name).put("challenge", challenge),
-                ) as JSONObject
-                coroutineContext.ensureActive()
-                val url = Uri.parse(PxBoardApi.publicUrl(flow.getString("authorizationUrl"))).buildUpon()
-                if (providerId != null) url.appendQueryParameter("provider", providerId)
-                open(url.build().toString())
-                val expiresAt = Instant.parse(flow.getString("expiresAt")).toEpochMilli()
-                while (System.currentTimeMillis() < expiresAt) {
-                    delay(flow.optLong("intervalSeconds", 2L).coerceAtLeast(1L) * 1000L)
-                    val result = PxBoardApi.rpc(
+                val flow = withContext(Dispatchers.IO) {
+                    PxBoardApi.rpc(
                         "core",
-                        "auth.authorizeExchange",
-                        body = JSONObject().put("id", flow.getString("id")).put("proof", proof),
+                        "auth.authorizeCreate",
+                        body = JSONObject().put("name", name).put("challenge", challenge),
                     ) as JSONObject
-                    coroutineContext.ensureActive()
+                }
+                val request = PxBoardLoginRequest(
+                    flow.getString("id"), PxBoardApi.publicUrl(flow.getString("authorizationUrl")), providerId,
+                )
+                val expiresAt = Instant.parse(flow.getString("expiresAt")).toEpochMilli()
+                val interval = flow.optLong("intervalSeconds", 2L).coerceAtLeast(1L) * 1000L
+                pending = request
+                _authState.update { it.copy(browserReady = true) }
+                open(request.url)
+                while (System.currentTimeMillis() < expiresAt) {
+                    withTimeoutOrNull(interval) { request.wake.receive() }
+                    val result = withContext(Dispatchers.IO) {
+                        PxBoardApi.rpc(
+                            "core",
+                            "auth.authorizeExchange",
+                            body = JSONObject().put("id", request.id).put("proof", proof),
+                        ) as JSONObject
+                    }
                     if (result.getString("status") == "pending") continue
                     check(result.getString("status") == "approved") { "Invalid PxBoard authorization response" }
                     val user = result.getJSONObject("user")
                     finalizeLogin(result.getString("token"), user.getString("email"))
                     return@launch
                 }
-                throw IllegalStateException("Authorization expired. Please sign in again.")
+                throw IllegalStateException(string(R.string.auth_request_expired))
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { message(e.message ?: e.toString()) }
-            finally { if (attempt == loginAttempt) state.update { it.copy(nativeLoginPending = false) } }
+            catch (e: Exception) {
+                // Browser foregrounding stops the activity collector. Keep errors visible on return.
+                _authState.update { it.copy(browserError = e.message ?: e.toString()) }
+            } finally {
+                if (coroutineContext[Job] == loginJob) {
+                    pending = null
+                    _authState.update { it.copy(browserReady = false) }
+                    state.update { it.copy(nativeLoginPending = false) }
+                }
+            }
         }
     }
 }

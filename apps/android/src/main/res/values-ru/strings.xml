@@ -261,4 +261,15 @@
     <string name="traffic_logs_empty">Нет записей трафика.</string>
     <string name="traffic_logs_up_down">Исходящий %1$s · Входящий %2$s</string>
     <string name="traffic_logs_total_rate">Всего %1$s · Коэффициент %2$s</string>
+    <string name="auth_browser_login">Войти через браузер</string>
+    <string name="auth_preparing">Подготовка входа…</string>
+    <string name="auth_browser_hint">Разрешите вход в приложение в браузере. Если страница закрыта, можно продолжить тот же запрос.</string>
+    <string name="auth_reopen_browser">Продолжить в браузере</string>
+    <string name="auth_no_browser">Нет доступного браузера.</string>
+    <string name="auth_forgot_password">Сброс пароля</string>
+    <string name="auth_mfa_code">Код подтверждения</string>
+    <string name="auth_wrong_request">Ссылка не соответствует текущему запросу. Начните вход заново.</string>
+    <string name="auth_request_expired">Срок авторизации истёк. Войдите снова.</string>
+    <string name="panel_authorizing">Подтвердите вход в браузере</string>
+    <string name="panel_cancel">Отмена</string>
 </resources>

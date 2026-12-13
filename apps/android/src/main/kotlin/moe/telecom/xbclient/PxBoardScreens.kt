@@ -24,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.autofill.contentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -34,6 +36,7 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
@@ -70,14 +73,43 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
             add("register" to stringResource(R.string.auth_register))
         }
         if (authState.passwordResetEnabled) {
-            add("reset" to "找回密码")
+            add("reset" to stringResource(R.string.auth_forgot_password))
         }
     }
     if (modeItems.none { it.first == tab }) {
         tab = "login"
     }
 
+    if (state.nativeLoginPending) {
+        Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(20.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+                Text(stringResource(if (authState.browserReady) R.string.panel_authorizing else R.string.auth_preparing))
+                if (authState.browserReady) {
+                    Text(stringResource(R.string.auth_browser_hint), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Button(
+                        onClick = viewModel.pxboardAuthAdapter::reopenLogin,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColorsPrimary(),
+                    ) { Text(stringResource(R.string.auth_reopen_browser)) }
+                }
+                Button(onClick = viewModel::cancelPxBoardLogin, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.panel_cancel))
+                }
+            }
+        }
+        return
+    }
+
     Column(Modifier.fillMaxWidth()) {
+        if (authState.browserError.isNotBlank()) {
+            Text(authState.browserError, color = MiuixTheme.colorScheme.error)
+            Spacer(Modifier.height(12.dp))
+        }
         if (modeItems.size > 1) {
             AuthSegmentBar(
                 items = modeItems,
@@ -233,7 +265,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             label = stringResource(R.string.auth_email),
                             useLabelAsPlaceholder = true,
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.contentType(ContentType.Username + ContentType.EmailAddress).fillMaxWidth(),
                         )
                         Spacer(Modifier.height(10.dp))
                         TextField(
@@ -243,14 +275,14 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             useLabelAsPlaceholder = true,
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.contentType(ContentType.Password).fillMaxWidth(),
                         )
                         if (authState.mfaRequired) {
                             Spacer(Modifier.height(10.dp))
                             TextField(
                                 value = mfaCode,
                                 onValueChange = { mfaCode = it },
-                                label = "两步验证码",
+                                label = stringResource(R.string.auth_mfa_code),
                                 useLabelAsPlaceholder = true,
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
@@ -259,7 +291,8 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                         Spacer(Modifier.height(14.dp))
                         Button(
                             onClick = { viewModel.pxboardAuthAdapter.loginWithPassword(email, password, mfaCode) },
-                            enabled = !authState.busy && !state.nativeLoginPending && email.isNotBlank() && password.isNotEmpty(),
+                            enabled = !authState.busy && email.isNotBlank() && password.isNotEmpty() &&
+                                (!authState.mfaRequired || mfaCode.isNotBlank()),
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColorsPrimary(),
                         ) {
@@ -272,26 +305,20 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             onClick = { viewModel.loginPxBoard() },
                             modifier = Modifier.fillMaxWidth(),
                             colors = if (authState.loginChallengeRequired) ButtonDefaults.buttonColorsPrimary() else ButtonDefaults.buttonColors(),
-                            enabled = !state.nativeLoginPending && !authState.busy,
+                            enabled = !authState.busy,
                         ) {
-                            Text(
-                                if (state.nativeLoginPending) stringResource(R.string.panel_authorizing)
-                                else if (authState.loginChallengeRequired) stringResource(R.string.auth_login)
-                                else "浏览器授权登录"
-                            )
+                            Text(stringResource(R.string.auth_browser_login))
+                        }
+                        if (state.oauthProviders.isNotEmpty()) {
+                            Text(stringResource(R.string.auth_oauth_login_title), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         }
                         for (provider in state.oauthProviders) {
                             Button(
                                 onClick = { viewModel.loginPxBoard(provider.driver) },
                                 modifier = Modifier.fillMaxWidth(),
-                                enabled = !state.nativeLoginPending && !authState.busy,
+                                enabled = !authState.busy,
                             ) {
                                 Text(stringResource(R.string.auth_oauth_login_button, provider.label))
-                            }
-                        }
-                        if (state.nativeLoginPending) {
-                            Button(onClick = viewModel::cancelPxBoardLogin, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.panel_cancel))
                             }
                         }
                     }

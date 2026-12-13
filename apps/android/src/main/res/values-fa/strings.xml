@@ -261,4 +261,15 @@
     <string name="traffic_logs_empty">گزارش ترافیکی وجود ندارد.</string>
     <string name="traffic_logs_up_down">آپلود %1$s · دانلود %2$s</string>
     <string name="traffic_logs_total_rate">مجموع %1$s · ضریب %2$s</string>
+    <string name="auth_browser_login">ورود با مرورگر</string>
+    <string name="auth_preparing">در حال آماده‌سازی ورود…</string>
+    <string name="auth_browser_hint">در مرورگر به برنامه اجازه ورود بدهید. اگر صفحه را بسته‌اید، می‌توانید همان درخواست را ادامه دهید.</string>
+    <string name="auth_reopen_browser">ادامه در مرورگر</string>
+    <string name="auth_no_browser">مرورگری در دسترس نیست.</string>
+    <string name="auth_forgot_password">بازیابی رمز</string>
+    <string name="auth_mfa_code">کد تأیید</string>
+    <string name="auth_wrong_request">این پیوند با درخواست ورود فعلی مطابقت ندارد. دوباره وارد شوید.</string>
+    <string name="auth_request_expired">مهلت تأیید تمام شد. دوباره وارد شوید.</string>
+    <string name="panel_authorizing">ورود را در مرورگر تأیید کنید</string>
+    <string name="panel_cancel">لغو</string>
 </resources>

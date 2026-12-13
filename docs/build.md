@@ -31,7 +31,7 @@ XBCLIENT_RELEASE_KEY_PASSWORD
 | `XBCLIENT_PANEL_TYPE` | `xboard` | 全平台 | 可选 `xboard` 或 `pxboard` |
 | `XBCLIENT_XBOARD_SUBSCRIPTION_FLAG` | `meta` | 全平台（仅 `xboard`） | Xboard 订阅格式，默认使用上游 Clash Meta；支持 Aerion 订阅的面板可设为 `aerion` |
 | `XBCLIENT_APP_PAYMENT_ENABLED` | `true` | 全平台 | 设为 `false` 时关闭客户端内在线支付渠道、在线余额充值及外部网页收银台/控制台入口，仅允许账户余额抵扣与兑换码 |
-| `XBCLIENT_OAUTH_CALLBACK_SCHEME` | `pxboard` 下默认 `xbclient` | 全平台 | `XBCLIENT_PANEL_TYPE=xboard` 时必填；`pxboard` 使用浏览器授权轮询，无需依赖自定义回调 scheme |
+| `XBCLIENT_OAUTH_CALLBACK_SCHEME` | `pxboard` 下默认 `xbclient` | 全平台 | `XBCLIENT_PANEL_TYPE=xboard` 时必填。PxBoard 通过原申请轮询，Android 的固定返回链接独立于此配置。 |
 | `XBCLIENT_ADMOB_APP_ID` | 空 | Android（仅 `pxboard`） | 当 `XBCLIENT_PANEL_TYPE=pxboard` 且配置了任一 `*_AD_UNIT_ID` 时必填；`xboard` 或未配置广告单元时不初始化 MobileAds SDK |
 | `XBCLIENT_PLAN_REWARDED_AD_UNIT_ID` | 空 | Android（仅 `pxboard`） | 非空且面板启用激励发放时在套餐页展示激励广告入口，由官方 `admob` 插件校验 Google AdMob ECDSA SSV 回调（`/api/v1/extensions/admob/ssv`） |
 | `XBCLIENT_POINTS_REWARDED_AD_UNIT_ID` | 空 | Android（仅 `pxboard`） | 非空且面板启用激励发放时在账户页展示激励广告入口，由官方 `admob` 插件校验 Google AdMob ECDSA SSV 回调 |
@@ -57,7 +57,11 @@ PxBoard 使用统一 `/rpc/v1` 接口完成全量原生交互：支持邮箱密�
 | Android | `PxBoardAuthAdapter.kt` / `PxBoardSession.kt` | `XboardAuthAdapter.kt` / `XboardApi.kt` |
 | Windows / Linux | `crates/xbclient-panel/src/pxboard.rs` | `crates/xbclient-panel/src/xboard.rs` |
 
-PxBoard 客户端通过 `/rpc/v1` 读取站点启用的插件与 OAuth 提供方；点击第三方登录或浏览器授权后，在系统浏览器打开本站授权页，由服务端完成第三方登录、人机验证与动态验证码，再由客户端轮询领取会话，不依赖自定义回调 scheme。XBoard 则在 `XBCLIENT_APP_PAYMENT_ENABLED=true` 时直接调用原生 `/api/v1/user/order/*` 与 `/api/v1/user/getQuickLoginUrl` 完成下单与网页收银台跳转，不依赖额外插件。
+PxBoard 客户端通过 `/rpc/v1` 读取站点启用的插件与 OAuth 提供方。登录时，系统浏览器完成第三方登录、人机验证和动态验证码，用户明确批准后，客户端使用本次申请的校验串轮询领取会话。
+
+Android 在授权网址附加 `client=xbclient-android`。支持此标记的 PxBoard 网页在批准后用 `xbclient://authorize/complete?request=<申请编号>` 唤起应用。应用仅接受本次申请的编号，并立即唤醒原轮询。回调不传递会话或校验串。浏览器关闭后可在应用内继续同一申请或取消。旧版面板仍需手动切回应用。应用进程结束后需重新发起申请。
+
+XBoard 在 `XBCLIENT_APP_PAYMENT_ENABLED=true` 时直接调用原生 `/api/v1/user/order/*` 与 `/api/v1/user/getQuickLoginUrl` 完成下单与网页收银台跳转，不依赖额外插件。
 
 XBoard 从 `/api/v1/guest/comm/config` 加载 OAuth 插件的服务列表，通过系统浏览器访问插件授权入口，并使用安装包配置的 scheme 接收回调。适配器独立处理登录、注册确认、错误和 `token2Login` 换取会话，桌面端不再使用内嵌浏览器进行第三方授权。
 

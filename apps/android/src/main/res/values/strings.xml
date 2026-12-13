@@ -279,4 +279,13 @@
     <string name="panel_user_center">用户中心</string>
     <string name="panel_account_suspended">访问账户已暂停</string>
     <string name="panel_account_suspended_body">请在用户中心查看账户状态。</string>
+    <string name="auth_browser_login">浏览器登录</string>
+    <string name="auth_preparing">正在准备登录…</string>
+    <string name="auth_browser_hint">请在网页确认允许此应用登录。如果已关闭网页，可以继续同一次授权。</string>
+    <string name="auth_reopen_browser">继续在浏览器中登录</string>
+    <string name="auth_no_browser">未找到可用的浏览器。</string>
+    <string name="auth_forgot_password">找回密码</string>
+    <string name="auth_mfa_code">两步验证码</string>
+    <string name="auth_wrong_request">此链接与当前登录申请不匹配，请重新发起登录。</string>
+    <string name="auth_request_expired">授权已过期，请重新登录。</string>
 </resources>

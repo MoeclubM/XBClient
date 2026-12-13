@@ -266,4 +266,13 @@
     <string name="panel_user_center">User center</string>
     <string name="panel_account_suspended">Access suspended</string>
     <string name="panel_account_suspended_body">Open the user center to check your account.</string>
+    <string name="auth_browser_login">Sign in with browser</string>
+    <string name="auth_preparing">Preparing sign-in…</string>
+    <string name="auth_browser_hint">Allow this app to sign in on the confirmation page. If you closed it, you can resume the same request.</string>
+    <string name="auth_reopen_browser">Continue in browser</string>
+    <string name="auth_no_browser">No browser is available.</string>
+    <string name="auth_forgot_password">Reset password</string>
+    <string name="auth_mfa_code">Verification code</string>
+    <string name="auth_wrong_request">This link does not match the current sign-in request. Start again.</string>
+    <string name="auth_request_expired">Authorization expired. Sign in again.</string>
 </resources>

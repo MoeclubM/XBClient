@@ -141,7 +141,7 @@ sealed interface XbClientEvent {
     data object RequestVpnPermission : XbClientEvent
     data class ShowRewardAd(val adUnitId: String, val userId: String, val customData: String) : XbClientEvent
     data object CancelRewardAd : XbClientEvent
-    data class OpenExternalUrl(val url: String) : XbClientEvent
+    data class OpenExternalUrl(val url: String, val nativeLogin: Boolean = false) : XbClientEvent
 }
 
 class XbClientViewModel(application: Application) : AndroidViewModel(application) {
@@ -153,7 +153,11 @@ class XbClientViewModel(application: Application) : AndroidViewModel(application
     private val _events = MutableSharedFlow<XbClientEvent>()
     val events = _events.asSharedFlow()
     private val nativePanel = PxBoardSession(appTitle, viewModelScope, _uiState, netoClient, ::persistStoredState, ::notifyPendingRewardIfCredited, ::emitMessage) { emitEvent(XbClientEvent.OpenExternalUrl(it)) }
-    private val pxboardAuth = PxBoardAuthAdapter(appTitle, viewModelScope, _uiState, ::persistStoredState, ::emitMessage, { emitEvent(XbClientEvent.OpenExternalUrl(it)) }, { nativePanel.refresh(force = true) })
+    private val pxboardAuth = PxBoardAuthAdapter(
+        appTitle, app::getString, viewModelScope, _uiState, ::persistStoredState, ::emitMessage,
+        open = { emitEvent(XbClientEvent.OpenExternalUrl(it, nativeLogin = true)) },
+        onLogin = { nativePanel.refresh(force = true) },
+    )
     internal val pxboardSession get() = nativePanel
     internal val pxboardAuthAdapter get() = pxboardAuth
     private val xboardAuth = XboardAuthAdapter(viewModelScope, _uiState, ::defaultApiUrl, ::persistStoredState, ::emitMessage, { emitEvent(XbClientEvent.OpenExternalUrl(it)) }) {

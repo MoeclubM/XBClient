@@ -261,4 +261,15 @@
     <string name="traffic_logs_empty">トラフィック明細はありません。</string>
     <string name="traffic_logs_up_down">アップロード %1$s · ダウンロード %2$s</string>
     <string name="traffic_logs_total_rate">合計 %1$s · 倍率 %2$s</string>
+    <string name="auth_browser_login">ブラウザでログイン</string>
+    <string name="auth_preparing">ログインの準備中…</string>
+    <string name="auth_browser_hint">ブラウザでこのアプリのログインを許可してください。ページを閉じた場合も同じリクエストを再開できます。</string>
+    <string name="auth_reopen_browser">ブラウザで続ける</string>
+    <string name="auth_no_browser">利用できるブラウザがありません。</string>
+    <string name="auth_forgot_password">パスワード再設定</string>
+    <string name="auth_mfa_code">確認コード</string>
+    <string name="auth_wrong_request">このリンクは現在のログイン要求と一致しません。もう一度お試しください。</string>
+    <string name="auth_request_expired">承認の期限が切れました。もう一度ログインしてください。</string>
+    <string name="panel_authorizing">ブラウザでログインを確認してください</string>
+    <string name="panel_cancel">キャンセル</string>
 </resources>
