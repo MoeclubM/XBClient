@@ -282,17 +282,6 @@ internal fun themeOptionLabel(mode: String, language: String): String {
     }
 }
 
-internal fun plainNoticeText(value: String): String =
-    value
-        .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("</p>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), "")
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .trim()
-
 internal fun formatMoney(amount: Int, symbol: String, unit: String): String =
     (symbol + String.format(Locale.US, "%.2f", amount / 100.0) + if (unit.isBlank()) "" else " $unit").trim()
 

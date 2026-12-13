@@ -317,10 +317,9 @@ public sealed partial class MainWindow : Window
                     Style = NetoUiFactory.StyleResource("NetoSecondaryTextStyle"),
                 });
             }
-            var body = XbFormat.PlainText(notice.Content);
-            if (!string.IsNullOrEmpty(body))
+            if (!string.IsNullOrWhiteSpace(notice.Content))
             {
-                item.Children.Add(new TextBlock { Text = body, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true });
+                item.Children.Add(await NetoUiFactory.CreateMarkdownAsync(notice.Content));
             }
             list.Children.Add(item);
         }

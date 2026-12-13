@@ -18,7 +18,7 @@ fn main() {
 fn main() -> anyhow::Result<()> {
     use crate::account_view::AccountView;
     use crate::auth_view::AuthView;
-    use crate::helpers::{describe_block_reason, plain_text};
+    use crate::helpers::describe_block_reason;
     use crate::plans_view::PlansView;
     use adw::prelude::*;
     use neto_core::{NetoController, init_rustls_provider};
@@ -235,16 +235,13 @@ fn main() -> anyhow::Result<()> {
                     title.add_css_class("heading");
                     title.set_wrap(true);
                     title.set_xalign(0.0);
-                    let body = gtk::Label::new(Some(&plain_text(&notice.content)));
-                    body.set_wrap(true);
-                    body.set_xalign(0.0);
-                    body.set_selectable(true);
+                    title.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+                    let body = neto_ui_gtk::format::markdown_label(&notice.content);
                     list.append(&title);
                     list.append(&body);
                 }
                 let scroll = gtk::ScrolledWindow::builder()
                     .hscrollbar_policy(gtk::PolicyType::Never)
-                    .min_content_height(320)
                     .max_content_height(460)
                     .propagate_natural_height(true)
                     .child(&list)
