@@ -9,6 +9,7 @@
     <string name="common_clear_selection">پاک کردن انتخاب</string>
     <string name="common_back_settings">بازگشت به تنظیمات</string>
 
+    <string name="nav_more">بیشتر</string>
     <string name="nav_home">خانه</string>
     <string name="nav_nodes">گره‌ها</string>
     <string name="nav_connections">نشست‌ها</string>

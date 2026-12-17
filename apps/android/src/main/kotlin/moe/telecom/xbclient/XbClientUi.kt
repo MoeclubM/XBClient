@@ -15,8 +15,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,37 +25,34 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import moe.telecom.neto.sdk.NetoCard
+import moe.telecom.neto.sdk.NetoSectionTitle
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 internal val LanguageOptions = listOf(
     "" to "System",
@@ -81,7 +76,7 @@ internal fun rememberBlurBackdrop(enabled: Boolean = true): LayerBackdrop? {
     if (!enabled || !isRenderEffectSupported()) {
         return null
     }
-    val surfaceColor = MiuixTheme.colorScheme.surface
+    val surfaceColor = MaterialTheme.colorScheme.surface
     return rememberLayerBackdrop {
         drawRect(surfaceColor)
         drawContent()
@@ -103,7 +98,7 @@ internal fun BlurredBar(
                 blurRadius = 25f,
                 colors = BlurColors(
                     blendColors = listOf(
-                        BlendColorEntry(color = MiuixTheme.colorScheme.surface.copy(0.72f))
+                        BlendColorEntry(color = MaterialTheme.colorScheme.surface.copy(0.72f))
                     )
                 )
             )
@@ -118,18 +113,18 @@ internal fun BlurredBar(
 @Composable
 fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        SmallTitle(title)
+        NetoSectionTitle(title)
         content()
     }
 }
 
 @Composable
 fun Panel(content: @Composable ColumnScope.() -> Unit) {
-    Card(
+    NetoCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp),
-        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         content = content
     )
 }
@@ -142,48 +137,15 @@ internal fun AuthSegmentBar(
     modifier: Modifier = Modifier,
 ) {
     if (items.size <= 1) return
-    val containerShape = RoundedCornerShape(11.dp)
-    val itemShape = RoundedCornerShape(8.dp)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectableGroup()
-            .clip(containerShape)
-            .background(MiuixTheme.colorScheme.surfaceContainer)
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for ((key, label) in items) {
-            val active = key == selectedKey
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .clip(itemShape)
-                    .then(
-                        if (active) {
-                            Modifier
-                                .background(MiuixTheme.colorScheme.surface)
-                                .border(0.5.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.22f), itemShape)
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(key) })
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = MiuixTheme.textStyles.body2,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (active) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        items.forEachIndexed { index, (key, label) ->
+            SegmentedButton(
+                selected = key == selectedKey,
+                onClick = { onSelect(key) },
+                shape = SegmentedButtonDefaults.itemShape(index, items.size),
+                icon = {},
+                label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            )
         }
     }
 }
@@ -207,8 +169,8 @@ internal fun AuthFooterLinks(context: Context, modifier: Modifier = Modifier) {
         for (link in links) {
             Text(
                 text = stringResource(link.first),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { BrowserOpener.open(context, link.second) }.padding(vertical = 12.dp),
             )
@@ -220,7 +182,7 @@ internal fun AuthFooterLinks(context: Context, modifier: Modifier = Modifier) {
 internal fun LinkText(text: String, onClick: () -> Unit) {
     Text(
         text,
-        color = MiuixTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
         modifier = Modifier.clickable(onClick = onClick)
     )

@@ -3,7 +3,6 @@ package moe.telecom.xbclient
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
-import moe.telecom.neto.sdk.NetoPreferenceCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,21 +37,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import moe.telecom.neto.sdk.NetoArrowPreference
+import moe.telecom.neto.sdk.NetoCard
+import moe.telecom.neto.sdk.NetoDialog
+import moe.telecom.neto.sdk.NetoDropdownPreference
+import moe.telecom.neto.sdk.NetoPreferenceCard
+import moe.telecom.neto.sdk.NetoSwitchPreference
 
 @Composable
 internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) {
@@ -81,23 +82,23 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
     }
 
     if (state.nativeLoginPending) {
-        Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(20.dp)) {
+        NetoCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(if (authState.browserReady) R.string.panel_authorizing else R.string.auth_preparing))
                 if (authState.browserError.isNotBlank()) {
-                    Text(authState.browserError, color = MiuixTheme.colorScheme.error)
+                    Text(authState.browserError, color = MaterialTheme.colorScheme.error)
                 }
                 if (authState.browserReady) {
-                    Text(stringResource(R.string.auth_browser_hint), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(stringResource(R.string.auth_browser_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(
                         onClick = viewModel.pxboardAuthAdapter::reopenLogin,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColorsPrimary(),
+                        colors = ButtonDefaults.buttonColors(),
                     ) { Text(stringResource(R.string.auth_reopen_browser)) }
                 }
                 Button(onClick = viewModel::cancelPxBoardLogin, modifier = Modifier.fillMaxWidth()) {
@@ -110,7 +111,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
 
     Column(Modifier.fillMaxWidth()) {
         if (authState.browserError.isNotBlank()) {
-            Text(authState.browserError, color = MiuixTheme.colorScheme.error)
+            Text(authState.browserError, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(12.dp))
         }
         if (modeItems.size > 1) {
@@ -122,7 +123,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
             Spacer(Modifier.height(12.dp))
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+        NetoCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             when (tab) {
                 "register" -> if (regProvider != null) {
                     if (authState.registrationProviders.size > 1) {
@@ -137,7 +138,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                         for (field in regProvider.fields) {
                             if (field.type == "hidden" && field.key != "referral") continue
                             if (field.type == "boolean") {
-                                SwitchPreference(
+                                NetoSwitchPreference(
                                     title = field.label,
                                     checked = regValues[field.key] == "true",
                                     onCheckedChange = { regValues[field.key] = it.toString() },
@@ -149,11 +150,10 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                                 } else {
                                     field.label
                                 }
-                                TextField(
+                                OutlinedTextField(
                                     value = regValues[field.key].orEmpty(),
                                     onValueChange = { regValues[field.key] = it },
-                                    label = fieldLabel,
-                                    useLabelAsPlaceholder = true,
+                                    label = { Text(fieldLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     singleLine = true,
                                     visualTransformation = if (isPwd) PasswordVisualTransformation() else VisualTransformation.None,
                                     modifier = Modifier.fillMaxWidth(),
@@ -180,7 +180,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             },
                             enabled = !authState.busy,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text(stringResource(R.string.auth_register))
                         }
@@ -189,7 +189,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             onClick = { viewModel.loginPxBoard() },
                             enabled = !authState.busy,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text("在浏览器中完成注册与登录")
                         }
@@ -200,16 +200,15 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                         Button(
                             onClick = { BrowserOpener.open(context, PxBoardApi.publicUrl("/forgot")) },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text("在浏览器中找回密码")
                         }
                     } else {
-                    TextField(
+                    OutlinedTextField(
                         value = resetEmail,
                         onValueChange = { resetEmail = it },
-                        label = stringResource(R.string.auth_email),
-                        useLabelAsPlaceholder = true,
+                        label = { Text(stringResource(R.string.auth_email), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -223,20 +222,18 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                     }
                     if (authState.resetSent) {
                         Spacer(Modifier.height(12.dp))
-                        TextField(
+                        OutlinedTextField(
                             value = resetToken,
                             onValueChange = { resetToken = it },
-                            label = "邮件重置码或链接",
-                            useLabelAsPlaceholder = true,
+                            label = { Text("邮件重置码或链接", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(10.dp))
-                        TextField(
+                        OutlinedTextField(
                             value = resetPassword,
                             onValueChange = { resetPassword = it },
-                            label = "新密码（至少 10 位）",
-                            useLabelAsPlaceholder = true,
+                            label = { Text("新密码（至少 10 位）", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth(),
@@ -253,7 +250,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             },
                             enabled = !authState.busy && resetToken.isNotBlank() && resetPassword.length >= 10,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text("确认重置密码")
                         }
@@ -262,31 +259,28 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                 }
                 else -> {
                     if (!authState.loginChallengeRequired) {
-                        TextField(
+                        OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
-                            label = stringResource(R.string.auth_email),
-                            useLabelAsPlaceholder = true,
+                            label = { Text(stringResource(R.string.auth_email), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.contentType(ContentType.Username + ContentType.EmailAddress).fillMaxWidth(),
                         )
                         Spacer(Modifier.height(10.dp))
-                        TextField(
+                        OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
-                            label = stringResource(R.string.auth_password),
-                            useLabelAsPlaceholder = true,
+                            label = { Text(stringResource(R.string.auth_password), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.contentType(ContentType.Password).fillMaxWidth(),
                         )
                         if (authState.mfaRequired) {
                             Spacer(Modifier.height(10.dp))
-                            TextField(
+                            OutlinedTextField(
                                 value = mfaCode,
                                 onValueChange = { mfaCode = it },
-                                label = stringResource(R.string.auth_mfa_code),
-                                useLabelAsPlaceholder = true,
+                                label = { Text(stringResource(R.string.auth_mfa_code), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -297,7 +291,7 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                             enabled = !authState.busy && email.isNotBlank() && password.isNotEmpty() &&
                                 (!authState.mfaRequired || mfaCode.isNotBlank()),
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text(stringResource(R.string.auth_login))
                         }
@@ -307,13 +301,13 @@ internal fun PxBoardLogin(state: XbClientUiState, viewModel: XbClientViewModel) 
                         Button(
                             onClick = { viewModel.loginPxBoard() },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = if (authState.loginChallengeRequired) ButtonDefaults.buttonColorsPrimary() else ButtonDefaults.buttonColors(),
+                            colors = if (authState.loginChallengeRequired) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                             enabled = !authState.busy,
                         ) {
                             Text(stringResource(R.string.auth_browser_login))
                         }
                         if (state.oauthProviders.isNotEmpty()) {
-                            Text(stringResource(R.string.auth_oauth_login_title), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            Text(stringResource(R.string.auth_oauth_login_title), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         for (provider in state.oauthProviders) {
                             Button(
@@ -354,7 +348,7 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
             Panel {
                 Text(
                     stringResource(R.string.balance_amount, formatMoney(state.balance, state.currencySymbol, state.currencyUnit)),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -365,26 +359,26 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
             NetoPreferenceCard {
                 Text(
                     stringResource(id = if (state.nodesLoading) R.string.plans_loading else R.string.plans_empty),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
                 )
             }
         }
     } else {
         for (plan in portal.plans) {
-            Card(
+            NetoCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
-                insideMargin = PaddingValues(18.dp),
+                contentPadding = PaddingValues(18.dp),
             ) {
-                Text(plan.name, style = MiuixTheme.textStyles.title2)
+                Text(plan.name, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (plan.unlimited) "不限流量" else stringResource(R.string.plan_traffic, formatTrafficGb(plan.quotaGiB)),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (plan.description.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(plan.description, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(plan.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(12.dp))
                 for (period in plan.periods) {
@@ -408,7 +402,7 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
 
     val dialogPlan = selectedPlan
     val activeOrder = portal.activeOrder
-    OverlayDialog(
+    NetoDialog(
         show = dialogPlan != null,
         title = if (activeOrder != null) "支付订单" else (dialogPlan?.name ?: ""),
         onDismissRequest = {
@@ -422,7 +416,7 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
             val activePeriod = dialogPlan.periods.firstOrNull { it.id == selectedPeriodId } ?: dialogPlan.periods.first()
             val due = activeOrder?.amount ?: portal.quote?.amount ?: activePeriod.price
             if (activeOrder == null) {
-                OverlayDropdownPreference(
+                NetoDropdownPreference(
                     title = "购买周期",
                     items = dialogPlan.periods.map { "${it.label} · ${formatMoney(it.price, state.currencySymbol, state.currencyUnit)}" },
                     selectedIndex = dialogPlan.periods.indexOfFirst { it.id == selectedPeriodId }.coerceAtLeast(0),
@@ -433,14 +427,13 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
                     },
                 )
                 Spacer(Modifier.height(10.dp))
-                TextField(
+                OutlinedTextField(
                     value = coupon,
                     onValueChange = {
                         coupon = it
                         viewModel.pxboardSession.quoteOrder(dialogPlan.id, selectedPeriodId, it)
                     },
-                    label = "优惠码（可选）",
-                    useLabelAsPlaceholder = true,
+                    label = { Text("优惠码（可选）", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -455,7 +448,7 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
                         }
                     }
                     val selectedPayIdx = paymentOptions.indexOfFirst { it.first == payMethod }.coerceAtLeast(0)
-                    OverlayDropdownPreference(
+                    NetoDropdownPreference(
                         title = "支付方式",
                         items = paymentOptions.map { it.second },
                         selectedIndex = selectedPayIdx,
@@ -467,42 +460,35 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
             val discount = activeOrder?.discount ?: portal.quote?.discount ?: 0
             val surplus = activeOrder?.surplusAmount ?: portal.quote?.surplusAmount ?: 0
             if (discount > 0) {
-                Text("优惠减免：-${formatMoney(discount, state.currencySymbol, state.currencyUnit)}", color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text("优惠减免：-${formatMoney(discount, state.currencySymbol, state.currencyUnit)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (surplus > 0) {
-                Text("套餐折抵：-${formatMoney(surplus, state.currencySymbol, state.currencyUnit)}", color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text("套餐折抵：-${formatMoney(surplus, state.currencySymbol, state.currencyUnit)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 "应付金额：" + if (portal.quoting && activeOrder == null) "计算中…" else formatMoney(due, state.currencySymbol, state.currencyUnit),
-                style = MiuixTheme.textStyles.title2,
+                style = MaterialTheme.typography.titleLarge,
             )
             val walletShort = activeOrder != null && due > 0 && payMethod == "wallet" && state.balance < due
             if (walletShort) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     if (state.paymentEnabled) "当前余额不足，可切换在线支付或充值余额" else "当前余额不足，可使用兑换码补充",
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 TextButton(
-                    text = stringResource(R.string.panel_cancel),
                     onClick = {
                         selectedPlan = null
                         viewModel.pxboardSession.clearActiveCheckout()
                     },
                     enabled = !portal.busy,
                     modifier = Modifier.weight(1f),
-                )
+                ) { Text(stringResource(R.string.panel_cancel)) }
                 Spacer(Modifier.width(16.dp))
-                TextButton(
-                    text = when {
-                        activeOrder == null -> "创建订单"
-                        due == 0 -> "确认开通"
-                        payMethod == "wallet" -> "余额支付"
-                        else -> "在线支付"
-                    },
+                Button(
                     enabled = !portal.busy && (activeOrder != null && !walletShort || activeOrder == null && !portal.quoting),
                     onClick = {
                         if (activeOrder == null) {
@@ -514,8 +500,12 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
                         }
                     },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
+                ) { Text(when {
+                        activeOrder == null -> "创建订单"
+                        due == 0 -> "确认开通"
+                        payMethod == "wallet" -> "余额支付"
+                        else -> "在线支付"
+                    }) }
             }
         }
     }
@@ -525,11 +515,11 @@ internal fun PxBoardPlansScreen(state: XbClientUiState, viewModel: XbClientViewM
 internal fun PxBoardAccount(state: XbClientUiState, viewModel: XbClientViewModel) {
     val ext = state.nativeExtensions
 
-    Card(
+    NetoCard(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
-        insideMargin = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        Text(state.userEmail, style = MiuixTheme.textStyles.title2)
+        Text(state.userEmail, style = MaterialTheme.typography.titleLarge)
         val financeParts = buildList {
             if ("commerce" in ext) {
                 add(stringResource(R.string.balance_amount, formatMoney(state.balance, state.currencySymbol, state.currencyUnit)))
@@ -542,25 +532,25 @@ internal fun PxBoardAccount(state: XbClientUiState, viewModel: XbClientViewModel
             Spacer(Modifier.height(6.dp))
             Text(
                 financeParts.joinToString(" · "),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(4.dp))
         Text(
             state.subscriptionSummary.ifEmpty { stringResource(R.string.subscription_not_synced) },
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 
     NetoPreferenceCard {
         if ("subscriptions" in ext) {
-            ArrowPreference(
+            NetoArrowPreference(
                 title = "订阅链接",
                 onClick = { viewModel.openScreen(PassScreen.SUB_LINKS) },
             )
         }
         if ("commerce" in ext || "redeem" in ext) {
-            ArrowPreference(
+            NetoArrowPreference(
                 title = when {
                     "commerce" !in ext -> stringResource(R.string.page_gift_cards)
                     state.paymentEnabled -> "账单、充值与兑换码"
@@ -570,18 +560,18 @@ internal fun PxBoardAccount(state: XbClientUiState, viewModel: XbClientViewModel
             )
         }
         if ("affiliate" in ext) {
-            ArrowPreference(
+            NetoArrowPreference(
                 title = "推广返佣",
                 onClick = { viewModel.openScreen(PassScreen.INVITE_DETAILS) },
             )
         }
         if ("support" in ext) {
-            ArrowPreference(
+            NetoArrowPreference(
                 title = "工单与使用帮助",
                 onClick = { viewModel.openScreen(PassScreen.TICKETS) },
             )
         }
-        ArrowPreference(
+        NetoArrowPreference(
             title = stringResource(R.string.page_account_security),
             onClick = { viewModel.openScreen(PassScreen.ACCOUNT_SECURITY) },
         )
@@ -597,17 +587,17 @@ internal fun PxBoardAccount(state: XbClientUiState, viewModel: XbClientViewModel
     )
 
     NetoPreferenceCard {
-        ArrowPreference(
+        NetoArrowPreference(
             title = stringResource(R.string.common_settings),
             onClick = { viewModel.openScreen(PassScreen.SETTINGS) },
         )
         if (state.paymentEnabled) {
-            ArrowPreference(
+            NetoArrowPreference(
                 title = stringResource(R.string.panel_user_center),
                 onClick = { viewModel.openPxBoardPortal("/user") },
             )
         }
-        ArrowPreference(
+        NetoArrowPreference(
             title = stringResource(R.string.common_logout),
             onClick = viewModel::logout,
         )
@@ -623,16 +613,15 @@ internal fun PxBoardSubLinksScreen(state: XbClientUiState, viewModel: XbClientVi
     run {
         Section("新建") {
             Panel {
-                TextField(
+                OutlinedTextField(
                     value = linkName,
                     onValueChange = { linkName = it },
-                    label = "订阅名称（如：手机 / 电脑）",
-                    useLabelAsPlaceholder = true,
+                    label = { Text("订阅名称（如：手机 / 电脑）", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                SwitchPreference(
+                NetoSwitchPreference(
                     title = "绑定首次使用的客户端",
                     checked = bindUa,
                     onCheckedChange = { bindUa = it },
@@ -646,7 +635,7 @@ internal fun PxBoardSubLinksScreen(state: XbClientUiState, viewModel: XbClientVi
                     },
                     enabled = !portal.busy,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColorsPrimary(),
+                    colors = ButtonDefaults.buttonColors(),
                 ) {
                     Text("创建订阅链接")
                 }
@@ -655,39 +644,33 @@ internal fun PxBoardSubLinksScreen(state: XbClientUiState, viewModel: XbClientVi
                     for ((idx, link) in portal.links.withIndex()) {
                         Text(
                             link.name + if (link.boundClient.isNotEmpty()) " · 已绑定 ${link.boundClient}" else "",
-                            style = MiuixTheme.textStyles.title2,
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             if (link.shareUrl.isNotEmpty()) {
-                                TextButton(
-                                    text = stringResource(R.string.invite_copy),
+                                Button(
                                     onClick = {
                                         context.getSystemService(ClipboardManager::class.java)
                                             .setPrimaryClip(ClipData.newPlainText("sub", link.shareUrl))
                                         Toast.makeText(context, "订阅链接已复制", Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                                )
+                                ) { Text(stringResource(R.string.invite_copy)) }
                             } else {
-                                TextButton(
-                                    text = "安全验证",
+                                Button(
                                     onClick = { viewModel.openPxBoardPortal("/user/subscriptions") },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                                )
+                                ) { Text("安全验证") }
                             }
                             TextButton(
-                                text = "重置",
                                 onClick = { viewModel.pxboardSession.mutateSubLink(link.id, "rotate") },
                                 enabled = !portal.busy,
-                            )
+                            ) { Text("重置") }
                             TextButton(
-                                text = "删除",
                                 onClick = { viewModel.pxboardSession.mutateSubLink(link.id, "delete") },
                                 enabled = !portal.busy,
-                            )
+                            ) { Text("删除") }
                         }
                         if (idx != portal.links.lastIndex) {
                             HorizontalDivider(Modifier.padding(vertical = 10.dp))

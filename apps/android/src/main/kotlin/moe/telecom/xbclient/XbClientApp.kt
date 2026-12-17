@@ -13,23 +13,57 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,32 +75,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
+import moe.telecom.neto.sdk.NetoArrowPreference
 import moe.telecom.neto.sdk.NetoConnectionsPane
+import moe.telecom.neto.sdk.NetoDialog
 import moe.telecom.neto.sdk.NetoRulesPane
 import moe.telecom.neto.sdk.NetoTheme
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.FloatingNavigationBar
-import top.yukonga.miuix.kmp.basic.FloatingNavigationBarItem
-import top.yukonga.miuix.kmp.basic.NavigationBar
-import top.yukonga.miuix.kmp.basic.NavigationBarItem
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import java.util.Locale
 
 @Composable
@@ -162,11 +181,11 @@ fun XbClientAuthApp(viewModel: XbClientViewModel) {
     )
     CompositionLocalProvider(*localProviders.toTypedArray()) {
         NetoTheme(netoSnapshot.settings.themeMode) {
-            Scaffold { padding ->
+            Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
                 Box(
                     modifier = Modifier
                         .padding(padding)
-                        .imePadding()
+                        .consumeWindowInsets(padding)
                         .fillMaxSize()
                         .graphicsLayer {
                             alpha = 1f - backProgress * 0.08f
@@ -196,22 +215,23 @@ fun XbClientAuthApp(viewModel: XbClientViewModel) {
 @Composable
 private fun LoadingScreen() {
     Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-        InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OAuthWebView(url: String, viewModel: XbClientViewModel) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = stringResource(R.string.oauth_web_title),
+                title = { Text(stringResource(R.string.oauth_web_title)) },
                 actions = {
                     TextButton(
-                        text = stringResource(R.string.common_close),
                         onClick = viewModel::closeOAuthWebView
-                    )
+                    ) { Text(stringResource(R.string.common_close)) }
                 }
             )
         }
@@ -268,6 +288,7 @@ private fun OAuthWebView(url: String, viewModel: XbClientViewModel) {
             },
             modifier = Modifier
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .fillMaxSize()
         )
     }
@@ -281,6 +302,7 @@ private fun handleOAuthWebUrl(uri: Uri, viewModel: XbClientViewModel): Boolean {
     return false
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun MainShell(state: XbClientUiState, viewModel: XbClientViewModel, backProgress: Float) {
     val visibleScreen = state.screen
@@ -290,164 +312,244 @@ private fun MainShell(state: XbClientUiState, viewModel: XbClientViewModel, back
         PassScreen.OPEN_SOURCE_LICENSES -> PassScreen.SETTINGS
         else -> null
     }
-    val showBottomBar = visibleScreen in MainTabScreens || (backTargetScreen != null && backTargetScreen in MainTabScreens && backProgress > 0f)
-    val floatingBar = state.floatingBottomBar
-    val density = LocalDensity.current
-    var floatingBarHeight by remember(density) { mutableStateOf(0.dp) }
-    val scrollBehavior = MiuixScrollBehavior()
-    val backdrop = rememberBlurBackdrop(state.enableBlur)
-    val barColor = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface
-    val floatingBarColor = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer
-    Scaffold(
-        topBar = {
-            if (visibleScreen != PassScreen.HOME) {
-                BlurredBar(backdrop) {
-                    TopAppBar(
-                        color = barColor,
-                        title = screenTitle(visibleScreen),
-                        navigationIcon = {
-                            if (visibleScreen !in MainTabScreens) {
-                                IconButton(onClick = viewModel::navigateBack) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Back,
-                                        contentDescription = stringResource(R.string.common_close),
-                                        tint = MiuixTheme.colorScheme.onBackground
-                                    )
-                                }
-                            }
-                        },
-                        actions = {
-                            if (visibleScreen == PassScreen.PROFILE) {
-                                IconButton(onClick = viewModel::showNotices) {
-                                    Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.ic_notice),
-                                        contentDescription = stringResource(R.string.section_announcement),
-                                        tint = MiuixTheme.colorScheme.onBackground
-                                    )
-                                }
-                            }
-                        },
-                        scrollBehavior = scrollBehavior
-                    )
-                }
-            }
-        },
-        bottomBar = {
-            if (showBottomBar && !floatingBar) {
-                BlurredBar(backdrop) {
-                    MainNavigationBar(state, viewModel, barColor, floating = false)
-                }
-            }
-        }
-    ) { padding ->
-        XbClientDialogs(state, viewModel)
-        val extraBottom = if (showBottomBar && floatingBar) floatingBarHeight else 0.dp
-        Box(
-            modifier = Modifier
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
-                .padding(
-                    start = padding.calculateStartPadding(LocalLayoutDirection.current),
-                    top = padding.calculateTopPadding(),
-                    end = padding.calculateEndPadding(LocalLayoutDirection.current),
-                    bottom = if (floatingBar) 0.dp else padding.calculateBottomPadding()
-                )
-                .fillMaxSize()
-        ) {
-            if (backTargetScreen != null && backProgress > 0f) {
-                MainScreenContent(
-                    screen = backTargetScreen,
-                    state = state,
-                    viewModel = viewModel,
-                    scrollBehavior = scrollBehavior,
-                    extraBottom = extraBottom,
-                    pullToRefreshEnabled = false,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = 0.35f + backProgress * 0.65f
-                        scaleX = 0.96f + backProgress * 0.04f
-                        scaleY = 0.96f + backProgress * 0.04f
-                        translationX = -size.width * 0.06f * (1f - backProgress)
-                    }
-                )
-            }
-            AnimatedContent(
-                targetState = visibleScreen,
-                transitionSpec = { screenTransition() },
-                modifier = Modifier.graphicsLayer {
-                    if (backTargetScreen != null && backProgress > 0f) {
-                        translationX = size.width * (0.08f + backProgress * 0.82f)
-                        alpha = 1f - backProgress * 0.16f
-                        scaleX = 1f - backProgress * 0.035f
-                        scaleY = 1f - backProgress * 0.035f
-                    }
-                },
-                label = "main-screen"
-            ) { screen ->
-                MainScreenContent(
-                    screen = screen,
-                    state = state,
-                    viewModel = viewModel,
-                    scrollBehavior = scrollBehavior,
-                    extraBottom = extraBottom,
-                    pullToRefreshEnabled = screen.supportsPullToRefresh() && screen == visibleScreen,
-                )
-            }
-        }
-        if (showBottomBar && floatingBar) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                BlurredBar(
-                    backdrop,
-                    RoundedCornerShape(28.dp),
-                    Modifier.onSizeChanged { floatingBarHeight = with(density) { it.height.toDp() } }
-                ) {
-                    MainNavigationBar(state, viewModel, floatingBarColor, floating = true)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MainNavigationBar(state: XbClientUiState, viewModel: XbClientViewModel, color: Color, floating: Boolean) {
-    val selected = when (state.screen) {
-        PassScreen.PROFILE, PassScreen.GIFT_CARDS, PassScreen.ACCOUNT_SECURITY, PassScreen.INVITE_DETAILS, PassScreen.TRAFFIC_LOGS, PassScreen.TICKETS, PassScreen.TICKET_DETAIL, PassScreen.SUB_LINKS, PassScreen.SETTINGS, PassScreen.OPEN_SOURCE_LICENSES -> PassScreen.PROFILE
-        PassScreen.PLANS -> PassScreen.PLANS
-        PassScreen.RULES -> PassScreen.RULES
-        PassScreen.CONNECTIONS -> PassScreen.CONNECTIONS
-        PassScreen.NODES -> PassScreen.NODES
-        PassScreen.HOME -> PassScreen.HOME
-    }
-    val navScreens = listOf(
+    val showNavigation = visibleScreen in MainTabScreens ||
+        (backTargetScreen != null && backTargetScreen in MainTabScreens && backProgress > 0f)
+    val destinations = listOf(
         PassScreen.HOME,
         PassScreen.NODES,
         PassScreen.CONNECTIONS,
         PassScreen.RULES,
         PassScreen.PLANS,
         PassScreen.PROFILE,
-    ).filter { !PxBoardApi.enabled || it != PassScreen.PLANS || "commerce" in state.nativeExtensions || state.planRewardAdEnabled }
-    if (floating) {
-        FloatingNavigationBar(
-            color = color,
-            showDivider = false
-        ) {
-            for (screen in navScreens) {
-                FloatingNavigationBarItem(
-                    selected = selected == screen,
-                    onClick = { viewModel.openScreen(screen) },
-                    icon = navIcon(screen),
-                    label = navLabel(screen)
-                )
+    ).filter {
+        !PxBoardApi.enabled || it != PassScreen.PLANS || "commerce" in state.nativeExtensions || state.planRewardAdEnabled
+    }
+    val selected = if (visibleScreen in MainTabScreens) visibleScreen else PassScreen.PROFILE
+    val keyboardVisible = WindowInsets.isImeVisible
+    val backdrop = rememberBlurBackdrop(state.enableBlur)
+    val colors = MaterialTheme.colorScheme
+    val barColor = if (backdrop == null) colors.surface else Color.Transparent
+    var showMore by rememberSaveable { mutableStateOf(false) }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val useRail = maxWidth >= 600.dp
+        val compact = maxWidth < 360.dp || density.fontScale >= 1.5f
+        val primary = when {
+            compact -> destinations.filter { it in compactDestinations }
+            destinations.size <= 5 -> destinations
+            else -> destinations.filter { it != PassScreen.CONNECTIONS && it != PassScreen.RULES }
+        }
+        val overflow = destinations.filter { it !in primary }
+        val showBar = showNavigation && !useRail && !keyboardVisible
+        val useFloatingBar = showBar && state.floatingBottomBar
+        var floatingHeight by remember(density) { mutableStateOf(0.dp) }
+        val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+        LaunchedEffect(useRail, overflow.size, keyboardVisible) {
+            if (useRail || overflow.isEmpty() || keyboardVisible) showMore = false
+        }
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            contentWindowInsets = WindowInsets.safeDrawing,
+            topBar = {
+                if (visibleScreen != PassScreen.HOME) {
+                    BlurredBar(backdrop) {
+                        TopAppBar(
+                            title = { Text(screenTitle(visibleScreen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = barColor,
+                                scrolledContainerColor = if (backdrop == null) colors.surfaceContainer else Color.Transparent,
+                            ),
+                            navigationIcon = {
+                                if (visibleScreen !in MainTabScreens) {
+                                    IconButton(onClick = viewModel::navigateBack) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = stringResource(R.string.common_close),
+                                        )
+                                    }
+                                }
+                            },
+                            actions = {
+                                if (visibleScreen == PassScreen.PROFILE) {
+                                    IconButton(onClick = viewModel::showNotices) {
+                                        Icon(
+                                            imageVector = ImageVector.vectorResource(R.drawable.ic_notice),
+                                            contentDescription = stringResource(R.string.section_announcement),
+                                        )
+                                    }
+                                }
+                            },
+                            scrollBehavior = scrollBehavior,
+                        )
+                    }
+                }
+            },
+            bottomBar = {
+                if (showBar && !useFloatingBar) {
+                    BlurredBar(backdrop) {
+                        MainNavigationBar(
+                            screens = primary,
+                            selected = selected,
+                            hasOverflow = overflow.isNotEmpty(),
+                            color = if (backdrop == null) colors.surfaceContainer else Color.Transparent,
+                            windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                            onSelect = viewModel::openScreen,
+                            onMore = { showMore = true },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
+            XbClientDialogs(state, viewModel)
+            val navInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+            val extraBottom = if (useFloatingBar) (floatingHeight - navInset).coerceAtLeast(0.dp) else 0.dp
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+                    .padding(padding)
+                    .consumeWindowInsets(padding),
+            ) {
+                if (showNavigation && useRail) {
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight(),
+                        containerColor = colors.surfaceContainer,
+                        windowInsets = WindowInsets(0, 0, 0, 0),
+                    ) {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            destinations.forEach { screen ->
+                                NavigationRailItem(
+                                    selected = screen == selected,
+                                    onClick = { viewModel.openScreen(screen) },
+                                    icon = { Icon(navIcon(screen), contentDescription = null) },
+                                    label = { Text(navLabel(screen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                )
+                            }
+                        }
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = if (visibleScreen == PassScreen.HOME) 680.dp else 920.dp).fillMaxSize()) {
+                        if (backTargetScreen != null && backProgress > 0f) {
+                            MainScreenContent(
+                                screen = backTargetScreen,
+                                state = state,
+                                viewModel = viewModel,
+                                extraBottom = extraBottom,
+                                pullToRefreshEnabled = false,
+                                modifier = Modifier.graphicsLayer {
+                                    alpha = 0.35f + backProgress * 0.65f
+                                    scaleX = 0.96f + backProgress * 0.04f
+                                    scaleY = 0.96f + backProgress * 0.04f
+                                    translationX = -size.width * 0.06f * (1f - backProgress)
+                                },
+                            )
+                        }
+                        AnimatedContent(
+                            targetState = visibleScreen,
+                            transitionSpec = { screenTransition() },
+                            modifier = Modifier.graphicsLayer {
+                                if (backTargetScreen != null && backProgress > 0f) {
+                                    translationX = size.width * (0.08f + backProgress * 0.82f)
+                                    alpha = 1f - backProgress * 0.16f
+                                    scaleX = 1f - backProgress * 0.035f
+                                    scaleY = 1f - backProgress * 0.035f
+                                }
+                            },
+                            label = "main-screen",
+                        ) { screen ->
+                            MainScreenContent(
+                                screen = screen,
+                                state = state,
+                                viewModel = viewModel,
+                                extraBottom = extraBottom,
+                                pullToRefreshEnabled = screen.supportsPullToRefreshBox() && screen == visibleScreen,
+                            )
+                        }
+                    }
+                }
+            }
+            if (useFloatingBar) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    val shape = MaterialTheme.shapes.extraLarge
+                    Box(
+                        modifier = Modifier
+                            .onSizeChanged { floatingHeight = with(density) { it.height.toDp() } }
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .clip(shape),
+                    ) {
+                        BlurredBar(backdrop, shape) {
+                            MainNavigationBar(
+                                screens = primary,
+                                selected = selected,
+                                hasOverflow = overflow.isNotEmpty(),
+                                color = if (backdrop == null) colors.surfaceContainer else Color.Transparent,
+                                windowInsets = WindowInsets(0, 0, 0, 0),
+                                onSelect = viewModel::openScreen,
+                                onMore = { showMore = true },
+                            )
+                        }
+                    }
+                }
+            }
+
+            NetoDialog(
+                show = showMore && showBar && overflow.isNotEmpty(),
+                title = stringResource(R.string.nav_more),
+                onDismissRequest = { showMore = false },
+            ) {
+                overflow.forEach { screen ->
+                    NetoArrowPreference(
+                        title = navLabel(screen),
+                        onClick = {
+                            showMore = false
+                            viewModel.openScreen(screen)
+                        },
+                    )
+                }
             }
         }
-    } else {
-        NavigationBar(color = color) {
-            for (screen in navScreens) {
-                NavigationBarItem(
-                    selected = selected == screen,
-                    onClick = { viewModel.openScreen(screen) },
-                    icon = navIcon(screen),
-                    label = navLabel(screen)
-                )
-            }
+    }
+}
+
+private val compactDestinations = setOf(PassScreen.HOME, PassScreen.NODES, PassScreen.PROFILE)
+
+@Composable
+private fun MainNavigationBar(
+    screens: List<PassScreen>,
+    selected: PassScreen,
+    hasOverflow: Boolean,
+    color: Color,
+    windowInsets: WindowInsets,
+    onSelect: (PassScreen) -> Unit,
+    onMore: () -> Unit,
+) {
+    NavigationBar(containerColor = color, windowInsets = windowInsets) {
+        screens.forEach { screen ->
+            NavigationBarItem(
+                selected = selected == screen,
+                onClick = { onSelect(screen) },
+                icon = { Icon(navIcon(screen), contentDescription = null) },
+                label = { Text(navLabel(screen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+        if (hasOverflow) {
+            NavigationBarItem(
+                selected = selected !in screens,
+                onClick = onMore,
+                icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+                label = { Text(stringResource(R.string.nav_more), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
         }
     }
 }
@@ -478,27 +580,23 @@ private fun navLabel(screen: PassScreen): String =
         }
     )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScreenContent(
     screen: PassScreen,
     state: XbClientUiState,
     viewModel: XbClientViewModel,
-    scrollBehavior: ScrollBehavior,
     extraBottom: androidx.compose.ui.unit.Dp = 0.dp,
     pullToRefreshEnabled: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val netoSnapshot by viewModel.netoClient.snapshot.collectAsStateWithLifecycle()
     val netoActionError by viewModel.netoClient.actionError.collectAsStateWithLifecycle()
-    val listModifier = Modifier
-        .fillMaxSize()
-        .scrollEndHaptic()
-        .overScrollVertical()
-        .nestedScroll(scrollBehavior.nestedScrollConnection)
+    val listModifier = Modifier.fillMaxSize()
     @Composable
     fun wrapRefreshable(content: @Composable () -> Unit) {
         if (pullToRefreshEnabled) {
-            PullToRefresh(
+            PullToRefreshBox(
                 isRefreshing = state.manualRefreshing && state.screen == screen,
                 onRefresh = viewModel::refreshCurrentPage,
                 modifier = modifier.fillMaxSize(),

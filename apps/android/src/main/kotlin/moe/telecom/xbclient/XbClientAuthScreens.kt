@@ -20,6 +20,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,24 +46,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.preference.RadioButtonPreference
-import top.yukonga.miuix.kmp.preference.RadioButtonLocation
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import moe.telecom.neto.sdk.NetoCard
+import moe.telecom.neto.sdk.NetoDialog
+import moe.telecom.neto.sdk.NetoRadioPreference
 
 @Composable
 private fun AuthTopActions(
@@ -79,7 +78,7 @@ private fun AuthTopActions(
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_language),
                 contentDescription = stringResource(R.string.setting_language),
-                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(19.dp),
             )
         }
@@ -90,24 +89,23 @@ private fun AuthTopActions(
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_theme),
                 contentDescription = stringResource(R.string.page_theme),
-                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(19.dp),
             )
         }
     }
 
-    OverlayDialog(
+    NetoDialog(
         show = showLanguageDialog,
         title = stringResource(R.string.setting_language),
         onDismissRequest = { showLanguageDialog = false },
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        NetoCard(modifier = Modifier.fillMaxWidth()) {
             for ((code, label) in LanguageOptions) {
                 val displayLabel = if (code.isEmpty()) stringResource(R.string.language_system) else label
-                RadioButtonPreference(
+                NetoRadioPreference(
                     title = displayLabel,
                     selected = appLanguage == code,
-                    radioButtonLocation = RadioButtonLocation.End,
                     onClick = {
                         viewModel.setAppLanguage(code)
                         showLanguageDialog = false
@@ -117,17 +115,16 @@ private fun AuthTopActions(
         }
     }
 
-    OverlayDialog(
+    NetoDialog(
         show = showThemeDialog,
         title = stringResource(R.string.page_theme),
         onDismissRequest = { showThemeDialog = false },
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        NetoCard(modifier = Modifier.fillMaxWidth()) {
             for ((mode, labelRes) in ThemeOptions) {
-                RadioButtonPreference(
+                NetoRadioPreference(
                     title = stringResource(labelRes),
                     selected = normalizedTheme == mode,
-                    radioButtonLocation = RadioButtonLocation.End,
                     onClick = {
                         viewModel.setThemeMode(mode)
                         showThemeDialog = false
@@ -179,31 +176,31 @@ internal fun VpnDisclosureScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             stringResource(R.string.vpn_disclosure_title),
-                            style = MiuixTheme.textStyles.title3,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             stringResource(R.string.vpn_disclosure_body),
-                            style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(14.dp))
-                        Card(
+                        NetoCard(
                             modifier = Modifier.fillMaxWidth(),
-                            insideMargin = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(16.dp),
                         ) {
-                            Text(stringResource(R.string.vpn_disclosure_point_traffic), style = MiuixTheme.textStyles.body2)
+                            Text(stringResource(R.string.vpn_disclosure_point_traffic), style = MaterialTheme.typography.bodyMedium)
                             Spacer(Modifier.height(10.dp))
-                            Text(stringResource(R.string.vpn_disclosure_point_data), style = MiuixTheme.textStyles.body2)
+                            Text(stringResource(R.string.vpn_disclosure_point_data), style = MaterialTheme.typography.bodyMedium)
                             Spacer(Modifier.height(10.dp))
-                            Text(stringResource(R.string.vpn_disclosure_point_control), style = MiuixTheme.textStyles.body2)
+                            Text(stringResource(R.string.vpn_disclosure_point_control), style = MaterialTheme.typography.bodyMedium)
                         }
                         Spacer(Modifier.height(14.dp))
                         Button(
                             onClick = viewModel::acceptVpnDisclosure,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColorsPrimary(),
+                            colors = ButtonDefaults.buttonColors(),
                         ) {
                             Text(stringResource(R.string.vpn_disclosure_accept))
                         }
@@ -256,9 +253,9 @@ internal fun AuthScreen(state: XbClientUiState, themeMode: String, viewModel: Xb
                         Spacer(Modifier.height(10.dp))
                         Text(
                             stringResource(id = R.string.app_name),
-                            style = MiuixTheme.textStyles.title3,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.onBackground,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                         Spacer(Modifier.height(16.dp))
                         if (PxBoardApi.enabled) {
@@ -308,26 +305,24 @@ private fun LoginContent(state: XbClientUiState, viewModel: XbClientViewModel) {
             .fillMaxWidth()
             .animateContentSize(animationSpec = tween(180))
     ) {
-        Card(
+        NetoCard(
             modifier = Modifier.fillMaxWidth(),
-            insideMargin = PaddingValues(16.dp)
+            contentPadding = PaddingValues(16.dp)
         ) {
-            TextField(
+            OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = stringResource(R.string.auth_email),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.auth_email), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 modifier = Modifier
                     .contentType(ContentType.Username + ContentType.EmailAddress)
                     .fillMaxWidth()
             )
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = stringResource(R.string.auth_password),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.auth_password), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier
@@ -338,7 +333,7 @@ private fun LoginContent(state: XbClientUiState, viewModel: XbClientViewModel) {
             Button(
                 onClick = { viewModel.login(email, password) },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                colors = ButtonDefaults.buttonColors()
             ) {
                 Text(stringResource(R.string.auth_login))
             }
@@ -371,26 +366,24 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
     val legalRequired = BuildConfig.USER_AGREEMENT_URL.trim().isNotEmpty() && BuildConfig.PRIVACY_POLICY_URL.trim().isNotEmpty()
     val registerEnabled = !legalRequired || legalAccepted
     Column(modifier = Modifier.fillMaxWidth().animateContentSize(animationSpec = tween(180))) {
-        Card(
+        NetoCard(
             modifier = Modifier.fillMaxWidth(),
-            insideMargin = PaddingValues(16.dp)
+            contentPadding = PaddingValues(16.dp)
         ) {
-            TextField(
+            OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = stringResource(R.string.auth_email),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.auth_email), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 modifier = Modifier
                     .contentType(ContentType.NewUsername + ContentType.EmailAddress)
                     .fillMaxWidth()
             )
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = stringResource(R.string.auth_password),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.auth_password), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier
@@ -399,11 +392,10 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
             )
             if (state.registerCaptchaEnabled) {
                 Spacer(Modifier.height(10.dp))
-                TextField(
+                OutlinedTextField(
                     value = captcha,
                     onValueChange = { captcha = it },
-                    label = stringResource(R.string.auth_captcha_optional),
-                    useLabelAsPlaceholder = true,
+                    label = { Text(stringResource(R.string.auth_captcha_optional), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -415,11 +407,10 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    TextField(
+                    OutlinedTextField(
                         value = emailCode,
                         onValueChange = { emailCode = it },
-                        label = stringResource(R.string.auth_email_code_optional),
-                        useLabelAsPlaceholder = true,
+                        label = { Text(stringResource(R.string.auth_email_code_optional), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -432,11 +423,10 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
                 }
             }
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = inviteCode,
                 onValueChange = { inviteCode = it },
-                label = stringResource(R.string.auth_invite_code_optional),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.auth_invite_code_optional), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -449,7 +439,7 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
                 onClick = { viewModel.register(email, password, inviteCode, emailCode, captcha) },
                 enabled = registerEnabled,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                colors = ButtonDefaults.buttonColors()
             ) {
                 Text(stringResource(R.string.auth_register))
             }
@@ -457,23 +447,22 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 Text(
                     stringResource(R.string.auth_oauth_confirm_message, state.oauthConfirmProvider, state.oauthConfirmEmail),
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = viewModel::confirmOAuthRegister,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColorsPrimary()
+                    colors = ButtonDefaults.buttonColors()
                 ) {
                     Text(stringResource(R.string.auth_oauth_confirm_button))
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(
-                    text = stringResource(R.string.auth_oauth_cancel),
                     onClick = viewModel::clearOAuthConfirm,
                     modifier = Modifier.fillMaxWidth()
-                )
+                ) { Text(stringResource(R.string.auth_oauth_cancel)) }
             }
             if (state.oauthProviders.isNotEmpty()) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
@@ -497,11 +486,11 @@ private fun RegisterContent(state: XbClientUiState, viewModel: XbClientViewModel
 private fun RegisterLegalAgreement(checked: Boolean, onCheckedChange: (Boolean) -> Unit, context: Context) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Checkbox(
-            state = if (checked) ToggleableState.On else ToggleableState.Off,
-            onClick = { onCheckedChange(!checked) }
+            checked = checked,
+            onCheckedChange = onCheckedChange
         )
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Text(stringResource(R.string.auth_terms_agree), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+            Text(stringResource(R.string.auth_terms_agree), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinkText(stringResource(R.string.about_user_agreement)) { BrowserOpener.open(context, BuildConfig.USER_AGREEMENT_URL) }
                 LinkText(stringResource(R.string.about_privacy_policy)) { BrowserOpener.open(context, BuildConfig.PRIVACY_POLICY_URL) }

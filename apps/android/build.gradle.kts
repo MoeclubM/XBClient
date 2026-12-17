@@ -24,7 +24,7 @@ val compileAndroidApi = 37
 val targetAndroidApi = 36
 val latestBuildTools = "36.1.0"
 val androidNdkVersion = "28.2.13676358"
-val miuixVersion = "0.9.4"
+val backdropVersion = "0.9.4"
 val defaultApiUrl = providers.environmentVariable("XBCLIENT_DEFAULT_API_URL").orNull
     ?.trim()?.takeIf { it.isNotEmpty() }
     ?: error("XBCLIENT_DEFAULT_API_URL GitHub Secret is required")
@@ -238,6 +238,7 @@ dependencies {
     implementation("androidx.browser:browser:1.10.0")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("androidx.fragment:fragment:1.9.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
@@ -245,11 +246,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
     implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:$miuixVersion")
-    implementation("top.yukonga.miuix.kmp:miuix-preference-android:$miuixVersion")
-    implementation("top.yukonga.miuix.kmp:miuix-icons-android:$miuixVersion")
-    implementation("top.yukonga.miuix.kmp:miuix-blur-android:$miuixVersion")
-    implementation("top.yukonga.miuix.kmp:miuix-shader-android:$miuixVersion")
+    // Graphics only: preserve the optional blurred backdrop, with Material 3 widgets.
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:$backdropVersion")
 }
 
 configurations.configureEach {

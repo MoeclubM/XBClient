@@ -11,6 +11,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,32 +30,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import moe.telecom.neto.sdk.NetoArrowPreference
+import moe.telecom.neto.sdk.NetoCard
+import moe.telecom.neto.sdk.NetoDropdownPreference
 import moe.telecom.neto.sdk.NetoPreferenceCard
 import moe.telecom.neto.sdk.formatNetoBytes
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun ProfileScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
-    Card(
+    NetoCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp),
-        insideMargin = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Text(state.userEmail, style = MiuixTheme.textStyles.title2)
+        Text(state.userEmail, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         val financeSummary = listOf(
             stringResource(R.string.balance_amount, formatMoney(state.balance, state.currencySymbol, state.currencyUnit)),
@@ -54,20 +56,20 @@ internal fun ProfileScreen(state: XbClientUiState, viewModel: XbClientViewModel)
         ).joinToString(" · ")
         Text(
             financeSummary,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(4.dp))
         val subscriptionText = state.subscriptionSummary.ifEmpty {
             stringResource(id = if (state.subscribeUrl.isEmpty()) R.string.subscription_not_synced else R.string.subscription_synced)
         }
-        Text(subscriptionText, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+        Text(subscriptionText, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     NetoPreferenceCard {
-        ArrowPreference(title = stringResource(R.string.page_gift_cards), onClick = { viewModel.openScreen(PassScreen.GIFT_CARDS) })
-        ArrowPreference(title = stringResource(R.string.page_invite_details), onClick = { viewModel.openScreen(PassScreen.INVITE_DETAILS) })
-        ArrowPreference(title = stringResource(R.string.page_tickets), onClick = { viewModel.openScreen(PassScreen.TICKETS) })
-        ArrowPreference(title = stringResource(R.string.page_traffic_logs), onClick = { viewModel.openScreen(PassScreen.TRAFFIC_LOGS) })
-        ArrowPreference(title = stringResource(R.string.page_account_security), onClick = { viewModel.openScreen(PassScreen.ACCOUNT_SECURITY) })
+        NetoArrowPreference(title = stringResource(R.string.page_gift_cards), onClick = { viewModel.openScreen(PassScreen.GIFT_CARDS) })
+        NetoArrowPreference(title = stringResource(R.string.page_invite_details), onClick = { viewModel.openScreen(PassScreen.INVITE_DETAILS) })
+        NetoArrowPreference(title = stringResource(R.string.page_tickets), onClick = { viewModel.openScreen(PassScreen.TICKETS) })
+        NetoArrowPreference(title = stringResource(R.string.page_traffic_logs), onClick = { viewModel.openScreen(PassScreen.TRAFFIC_LOGS) })
+        NetoArrowPreference(title = stringResource(R.string.page_account_security), onClick = { viewModel.openScreen(PassScreen.ACCOUNT_SECURITY) })
     }
     RewardAdSection(
         title = stringResource(R.string.reward_points_title),
@@ -78,8 +80,8 @@ internal fun ProfileScreen(state: XbClientUiState, viewModel: XbClientViewModel)
         viewModel = viewModel
     )
     NetoPreferenceCard {
-        ArrowPreference(title = stringResource(R.string.common_settings), onClick = { viewModel.openScreen(PassScreen.SETTINGS) })
-        ArrowPreference(title = stringResource(R.string.common_logout), onClick = viewModel::logout)
+        NetoArrowPreference(title = stringResource(R.string.common_settings), onClick = { viewModel.openScreen(PassScreen.SETTINGS) })
+        NetoArrowPreference(title = stringResource(R.string.common_logout), onClick = viewModel::logout)
     }
 }
 
@@ -89,31 +91,30 @@ internal fun InviteDetailsScreen(state: XbClientUiState, viewModel: XbClientView
     if (state.inviteForce || state.inviteCommissionRate > 0) {
         Section(stringResource(R.string.section_invite)) {
             Panel {
-                Text(stringResource(R.string.invite_aff_rate, state.inviteCommissionRate), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text(stringResource(R.string.invite_aff_rate, state.inviteCommissionRate), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(R.string.invite_commission_account, formatMoney(state.inviteCommissionBalance, state.currencySymbol, state.currencyUnit)),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
                 if (state.invites.isEmpty()) {
-                    Text(stringResource(id = if (state.invitesLoading) R.string.invite_loading else R.string.invite_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(stringResource(id = if (state.invitesLoading) R.string.invite_loading else R.string.invite_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     val copiedText = stringResource(R.string.invite_code_copied)
                     for ((index, invite) in state.invites.withIndex()) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
-                                Text(invite.code, style = MiuixTheme.textStyles.title2)
-                                Text(stringResource(id = if (invite.status == 0) R.string.invite_available else R.string.invite_used), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                                Text(invite.code, style = MaterialTheme.typography.titleLarge)
+                                Text(stringResource(id = if (invite.status == 0) R.string.invite_available else R.string.invite_used), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(
-                                text = stringResource(R.string.invite_copy),
                                 onClick = {
                                     context.getSystemService(ClipboardManager::class.java)
                                         .setPrimaryClip(ClipData.newPlainText("invite", invite.code))
                                     Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
                                 }
-                            )
+                            ) { Text(stringResource(R.string.invite_copy)) }
                         }
                         if (index != state.invites.lastIndex) {
                             HorizontalDivider(Modifier.padding(vertical = 10.dp))
@@ -124,7 +125,7 @@ internal fun InviteDetailsScreen(state: XbClientUiState, viewModel: XbClientView
                 Button(
                     onClick = viewModel::generateInvite,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColorsPrimary()
+                    colors = ButtonDefaults.buttonColors()
                 ) {
                     Text(stringResource(R.string.action_generate_invite))
                 }
@@ -133,14 +134,14 @@ internal fun InviteDetailsScreen(state: XbClientUiState, viewModel: XbClientView
     }
     Section(stringResource(R.string.page_invite_details)) {
         Panel {
-            Text(stringResource(R.string.invite_details_count, state.commissionTotal), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+            Text(stringResource(R.string.invite_details_count, state.commissionTotal), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             when {
-                state.commissionLogsLoading -> Text(stringResource(R.string.invite_details_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                state.commissionLogs.isEmpty() -> Text(stringResource(R.string.invite_details_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                state.commissionLogsLoading -> Text(stringResource(R.string.invite_details_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.commissionLogs.isEmpty() -> Text(stringResource(R.string.invite_details_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     for ((index, log) in state.commissionLogs.withIndex()) {
-                        Text(stringResource(R.string.invite_details_order, log.tradeNo), style = MiuixTheme.textStyles.title2)
+                        Text(stringResource(R.string.invite_details_order, log.tradeNo), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(
@@ -148,12 +149,12 @@ internal fun InviteDetailsScreen(state: XbClientUiState, viewModel: XbClientView
                                 formatMoney(log.orderAmount, state.currencySymbol, state.currencyUnit),
                                 formatMoney(log.getAmount, state.currencySymbol, state.currencyUnit)
                             ),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         val time = formatUnixTime(log.createdAt)
                         if (time.isNotEmpty()) {
                             Spacer(Modifier.height(2.dp))
-                            Text(time, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            Text(time, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (index != state.commissionLogs.lastIndex) {
                             HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -170,12 +171,12 @@ internal fun TrafficLogsScreen(state: XbClientUiState) {
     Section(stringResource(R.string.page_traffic_logs)) {
         Panel {
             when {
-                state.trafficLogsLoading -> Text(stringResource(R.string.traffic_logs_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                state.trafficLogs.isEmpty() -> Text(stringResource(R.string.traffic_logs_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                state.trafficLogsLoading -> Text(stringResource(R.string.traffic_logs_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.trafficLogs.isEmpty() -> Text(stringResource(R.string.traffic_logs_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     for ((index, log) in state.trafficLogs.withIndex()) {
                         val total = log.upload + log.download
-                        Text(formatUnixTime(log.recordAt), style = MiuixTheme.textStyles.title2)
+                        Text(formatUnixTime(log.recordAt), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(
@@ -183,7 +184,7 @@ internal fun TrafficLogsScreen(state: XbClientUiState) {
                                 formatNetoBytes(log.upload),
                                 formatNetoBytes(log.download)
                             ),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
@@ -192,7 +193,7 @@ internal fun TrafficLogsScreen(state: XbClientUiState) {
                                 formatNetoBytes(total),
                                 String.format(Locale.US, "%.2f", log.serverRate)
                             ),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (index != state.trafficLogs.lastIndex) {
                             HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -212,27 +213,25 @@ internal fun TicketsScreen(state: XbClientUiState, viewModel: XbClientViewModel)
     val levels = listOf(0, 1, 2)
     Section(stringResource(R.string.section_new_ticket)) {
         Panel {
-            TextField(
+            OutlinedTextField(
                 value = subject,
                 onValueChange = { subject = it },
-                label = stringResource(R.string.ticket_subject),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.ticket_subject), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(10.dp))
-            OverlayDropdownPreference(
+            NetoDropdownPreference(
                 title = stringResource(R.string.ticket_level),
                 items = levels.map { ticketLevelText(it) },
                 selectedIndex = level,
                 onSelectedIndexChange = { level = it }
             )
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = message,
                 onValueChange = { message = it },
-                label = stringResource(R.string.ticket_message),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.ticket_message), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -240,20 +239,20 @@ internal fun TicketsScreen(state: XbClientUiState, viewModel: XbClientViewModel)
             Button(
                 onClick = { viewModel.createTicket(subject, level, message) },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                colors = ButtonDefaults.buttonColors()
             ) {
                 Text(stringResource(R.string.ticket_submit))
             }
         }
     }
     Section(stringResource(R.string.section_my_tickets)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        NetoCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
             when {
-                state.ticketsLoading -> Text(stringResource(R.string.ticket_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(16.dp))
-                state.tickets.isEmpty() -> Text(stringResource(R.string.ticket_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(16.dp))
+                state.ticketsLoading -> Text(stringResource(R.string.ticket_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                state.tickets.isEmpty() -> Text(stringResource(R.string.ticket_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
                 else -> {
                     for (ticket in state.tickets) {
-                        ArrowPreference(
+                        NetoArrowPreference(
                             title = ticket.subject,
                             summary = "${ticketStatusText(ticket.status)} · ${ticketReplyStatusText(ticket.replyStatus)} · ${ticketLevelText(ticket.level)} · ${formatUnixTime(ticket.updatedAt)}",
                             onClick = { viewModel.openTicket(ticket.id) }
@@ -274,19 +273,19 @@ internal fun TicketDetailScreen(state: XbClientUiState, viewModel: XbClientViewM
             if (ticket == null) {
                 Text(
                     stringResource(id = if (state.ticketDetailLoading) R.string.ticket_loading else R.string.ticket_not_selected),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(ticket.subject, style = MiuixTheme.textStyles.title2)
+                Text(ticket.subject, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "${ticketStatusText(ticket.status)} · ${ticketReplyStatusText(ticket.replyStatus)} · ${ticketLevelText(ticket.level)}",
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 val time = formatUnixTime(ticket.updatedAt)
                 if (time.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(time, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(time, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -294,27 +293,27 @@ internal fun TicketDetailScreen(state: XbClientUiState, viewModel: XbClientViewM
     Section(stringResource(R.string.section_ticket_messages)) {
         Panel {
             when {
-                state.ticketDetailLoading -> Text(stringResource(R.string.ticket_messages_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                state.ticketMessages.isEmpty() -> Text(stringResource(R.string.ticket_messages_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                state.ticketDetailLoading -> Text(stringResource(R.string.ticket_messages_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.ticketMessages.isEmpty() -> Text(stringResource(R.string.ticket_messages_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     for (message in state.ticketMessages) {
                         Row(
                             horizontalArrangement = if (message.isMe) Arrangement.End else Arrangement.Start,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Card(
-                                colors = CardDefaults.defaultColors(
-                                    color = if (message.isMe) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surface
+                            NetoCard(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (message.isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
                                 ),
-                                cornerRadius = 18.dp,
-                                insideMargin = PaddingValues(14.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                contentPadding = PaddingValues(14.dp),
                                 modifier = Modifier.fillMaxWidth(0.86f)
                             ) {
                                 Text(message.message)
                                 val time = formatUnixTime(message.createdAt)
                                 if (time.isNotEmpty()) {
                                     Spacer(Modifier.height(6.dp))
-                                    Text(time, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                                    Text(time, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -327,11 +326,10 @@ internal fun TicketDetailScreen(state: XbClientUiState, viewModel: XbClientViewM
     if (ticket != null && ticket.status == 0) {
         Section(stringResource(R.string.section_ticket_reply)) {
             Panel {
-                TextField(
+                OutlinedTextField(
                     value = reply,
                     onValueChange = { reply = it },
-                    label = stringResource(R.string.ticket_reply_hint),
-                    useLabelAsPlaceholder = true,
+                    label = { Text(stringResource(R.string.ticket_reply_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -339,7 +337,7 @@ internal fun TicketDetailScreen(state: XbClientUiState, viewModel: XbClientViewM
                 Button(
                     onClick = { viewModel.replyTicket(reply) },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColorsPrimary()
+                    colors = ButtonDefaults.buttonColors()
                 ) {
                     Text(stringResource(R.string.ticket_reply_submit))
                 }
@@ -357,11 +355,10 @@ fun GiftCardsScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
     var code by rememberSaveable { mutableStateOf("") }
     Section(stringResource(R.string.page_gift_cards)) {
         Panel {
-            TextField(
+            OutlinedTextField(
                 value = code,
                 onValueChange = { code = it },
-                label = stringResource(R.string.gift_code),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.gift_code), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -378,7 +375,7 @@ fun GiftCardsScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
                     onClick = { viewModel.redeemGiftCard(code) },
                     enabled = !state.giftCardRedeeming,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColorsPrimary()
+                    colors = ButtonDefaults.buttonColors()
                 ) {
                     Text(stringResource(id = if (state.giftCardRedeeming) R.string.gift_redeeming else R.string.gift_redeem))
                 }
@@ -388,17 +385,17 @@ fun GiftCardsScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
                 Spacer(Modifier.height(14.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(12.dp))
-                Text(preview.templateName, style = MiuixTheme.textStyles.title2)
+                Text(preview.templateName, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "${preview.typeName} · ${preview.statusName}",
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(preview.rewardText, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text(preview.rewardText, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!preview.canRedeem) {
                     Spacer(Modifier.height(6.dp))
-                    Text(preview.reason, color = MiuixTheme.colorScheme.error)
+                    Text(preview.reason, color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -406,29 +403,29 @@ fun GiftCardsScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
     Section(stringResource(R.string.section_gift_history)) {
         Panel {
             when {
-                state.giftCardHistoryLoading -> Text(stringResource(R.string.gift_history_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                state.giftCardHistory.isEmpty() -> Text(stringResource(R.string.gift_history_empty), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                state.giftCardHistoryLoading -> Text(stringResource(R.string.gift_history_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.giftCardHistory.isEmpty() -> Text(stringResource(R.string.gift_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     for ((index, item) in state.giftCardHistory.withIndex()) {
-                        Text(item.templateName, style = MiuixTheme.textStyles.title2)
+                        Text(item.templateName, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             listOf(item.code, item.typeName).filter { it.isNotEmpty() }.joinToString(" · "),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(item.rewardsText, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                        Text(item.rewardsText, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (item.inviteRewardsText.isNotEmpty()) {
                             Spacer(Modifier.height(2.dp))
-                            Text(stringResource(R.string.gift_invite_reward, item.inviteRewardsText), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            Text(stringResource(R.string.gift_invite_reward, item.inviteRewardsText), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (item.multiplierApplied != 1.0) {
                             Spacer(Modifier.height(2.dp))
-                            Text(stringResource(R.string.gift_multiplier, String.format(Locale.US, "%.2f", item.multiplierApplied)), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            Text(stringResource(R.string.gift_multiplier, String.format(Locale.US, "%.2f", item.multiplierApplied)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (item.createdAt.isNotEmpty()) {
                             Spacer(Modifier.height(2.dp))
-                            Text(item.createdAt, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            Text(item.createdAt, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (index != state.giftCardHistory.lastIndex) {
                             HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -447,31 +444,28 @@ fun AccountSecurityScreen(state: XbClientUiState, viewModel: XbClientViewModel) 
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     Section(stringResource(R.string.section_change_password)) {
         Panel {
-            TextField(
+            OutlinedTextField(
                 value = oldPassword,
                 onValueChange = { oldPassword = it },
-                label = stringResource(R.string.password_old),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.password_old), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = newPassword,
                 onValueChange = { newPassword = it },
-                label = stringResource(R.string.password_new),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.password_new), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(10.dp))
-            TextField(
+            OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = stringResource(R.string.password_confirm),
-                useLabelAsPlaceholder = true,
+                label = { Text(stringResource(R.string.password_confirm), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
@@ -480,7 +474,7 @@ fun AccountSecurityScreen(state: XbClientUiState, viewModel: XbClientViewModel) 
             Button(
                 onClick = { viewModel.changePassword(oldPassword, newPassword, confirmPassword) },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                colors = ButtonDefaults.buttonColors()
             ) {
                 Text(stringResource(R.string.password_save))
             }
@@ -490,18 +484,18 @@ fun AccountSecurityScreen(state: XbClientUiState, viewModel: XbClientViewModel) 
         Section(stringResource(R.string.section_oauth_bindings)) {
             Panel {
                 if (state.oauthBindingsLoading) {
-                    Text(stringResource(R.string.oauth_bindings_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(stringResource(R.string.oauth_bindings_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     for ((index, provider) in state.oauthProviders.withIndex()) {
                         val binding = state.oauthBindings.firstOrNull { it.driver == provider.driver }
                         val bound = binding?.bound == true
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
-                                Text(provider.label, style = MiuixTheme.textStyles.title2)
+                                Text(provider.label, style = MaterialTheme.typography.titleLarge)
                                 Spacer(Modifier.height(2.dp))
                                 Text(
                                     if (bound) binding?.identity?.ifEmpty { stringResource(R.string.oauth_bound) } ?: stringResource(R.string.oauth_bound) else stringResource(R.string.oauth_unbound),
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             if (bound) {
@@ -511,7 +505,7 @@ fun AccountSecurityScreen(state: XbClientUiState, viewModel: XbClientViewModel) 
                             } else {
                                 Button(
                                     onClick = { viewModel.bindOAuth(provider.driver) },
-                                    colors = ButtonDefaults.buttonColorsPrimary()
+                                    colors = ButtonDefaults.buttonColors()
                                 ) {
                                     Text(stringResource(R.string.oauth_bind))
                                 }

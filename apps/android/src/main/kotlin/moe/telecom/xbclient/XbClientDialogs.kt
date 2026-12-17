@@ -1,5 +1,6 @@
 package moe.telecom.xbclient
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,8 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.Image
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -19,37 +25,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import moe.telecom.neto.sdk.NetoCard
+import moe.telecom.neto.sdk.NetoDialog
 import moe.telecom.neto.sdk.NetoMarkdown
 import moe.telecom.neto.sdk.NetoUpdateDialog
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun XbClientDialogs(state: XbClientUiState, viewModel: XbClientViewModel) {
     val context = LocalContext.current
-    OverlayDialog(
+    NetoDialog(
         show = state.rewardAdLoading,
         title = stringResource(R.string.reward_watch),
         summary = stringResource(R.string.reward_ad_loading),
         onDismissRequest = { viewModel.cancelRewardAdRequest() }
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             TextButton(
-                text = stringResource(android.R.string.cancel),
                 onClick = { viewModel.cancelRewardAdRequest() },
                 modifier = Modifier.fillMaxWidth()
-            )
+            ) { Text(stringResource(android.R.string.cancel)) }
         }
     }
-    OverlayDialog(
+    NetoDialog(
         show = state.rewardCreditedDialog,
         title = stringResource(R.string.reward_credited_title),
         summary = if (state.rewardCreditedContent.isBlank()) {
@@ -60,15 +59,15 @@ internal fun XbClientDialogs(state: XbClientUiState, viewModel: XbClientViewMode
         onDismissRequest = viewModel::dismissRewardCreditedDialog
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Card(
+            NetoCard(
                 modifier = Modifier.size(58.dp),
-                insideMargin = PaddingValues(0.dp)
+                contentPadding = PaddingValues(0.dp)
             ) {
                 Box(Modifier.fillMaxWidth().height(58.dp), contentAlignment = Alignment.Center) {
                     Image(
                         painter = painterResource(R.drawable.ic_gift),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSecondaryContainer),
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer),
                         modifier = Modifier.size(30.dp)
                     )
                 }
@@ -77,7 +76,7 @@ internal fun XbClientDialogs(state: XbClientUiState, viewModel: XbClientViewMode
             Button(
                 onClick = viewModel::dismissRewardCreditedDialog,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary()
+                colors = ButtonDefaults.buttonColors()
             ) {
                 Text(stringResource(android.R.string.ok))
             }
@@ -94,22 +93,21 @@ internal fun XbClientDialogs(state: XbClientUiState, viewModel: XbClientViewMode
         onDismissRequest = viewModel::dismissUpdateDialog,
     ) {
         TextButton(
-            text = if (state.downloadingUpdate) "后台下载" else stringResource(R.string.common_later),
             onClick = viewModel::dismissUpdateDialog,
             modifier = Modifier.weight(1f)
-        )
-        TextButton(
-            text = if (state.downloadingUpdate) "下载中…" else stringResource(id = if (state.latestDownloadUrl.isEmpty()) R.string.update_open_release else R.string.update_download),
+        ) { Text(if (state.downloadingUpdate) "后台下载" else stringResource(R.string.common_later)) }
+        Button(
             onClick = { viewModel.openUpdatePage(context) },
             modifier = Modifier.weight(1f),
             enabled = !state.downloadingUpdate,
-            colors = ButtonDefaults.textButtonColorsPrimary()
-        )
+
+        ) { Text(if (state.downloadingUpdate) "下载中…" else stringResource(id = if (state.latestDownloadUrl.isEmpty()) R.string.update_open_release else R.string.update_download)) }
     }
-    OverlayDialog(
+    NetoDialog(
         show = state.noticeDialog,
         title = stringResource(R.string.section_announcement),
-        onDismissRequest = viewModel::dismissNotices
+        onDismissRequest = viewModel::dismissNotices,
+        scrollContent = false,
     ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -120,22 +118,21 @@ internal fun XbClientDialogs(state: XbClientUiState, viewModel: XbClientViewMode
                 }
             }
             TextButton(
-                text = stringResource(R.string.common_close),
                 onClick = viewModel::dismissNotices,
                 modifier = Modifier.fillMaxWidth()
-            )
+            ) { Text(stringResource(R.string.common_close)) }
         }
     }
 }
 
 @Composable
 internal fun NoticeCard(notice: NoticeItem) {
-    Card(
+    NetoCard(
         modifier = Modifier.fillMaxWidth(),
-        insideMargin = PaddingValues(16.dp)
+        contentPadding = PaddingValues(16.dp)
     ) {
         if (notice.title.isNotBlank()) {
-            Text(notice.title, style = MiuixTheme.textStyles.title2)
+            Text(notice.title, style = MaterialTheme.typography.titleLarge)
         }
         if (notice.content.isNotBlank()) {
             if (notice.title.isNotBlank()) {
@@ -145,7 +142,7 @@ internal fun NoticeCard(notice: NoticeItem) {
         }
         if (notice.createdAt > 0L) {
             Spacer(Modifier.height(8.dp))
-            Text(formatUnixTime(notice.createdAt), style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+            Text(formatUnixTime(notice.createdAt), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

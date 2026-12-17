@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -15,17 +21,11 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moe.telecom.neto.sdk.NetoArrowPreference
+import moe.telecom.neto.sdk.NetoCard
 import moe.telecom.neto.sdk.NetoHomePane
 import moe.telecom.neto.sdk.NetoNodesPane
 import moe.telecom.neto.sdk.NetoSnapshot
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun HomeScreen(
@@ -43,7 +43,7 @@ internal fun HomeScreen(
         onOpenProfiles = { viewModel.openScreen(PassScreen.PROFILE) },
         onOpenConnections = { viewModel.openScreen(PassScreen.CONNECTIONS) },
         actionError = actionError,
-        applyStatusBarPadding = true,
+        applyStatusBarPadding = false,
         showProfilesSummaryWidget = false,
         modifier = modifier,
         extraHeaderSlot = {
@@ -85,12 +85,12 @@ private fun CommercialAccountHeaderCard(
         if (state.subscriptionSummary.isNotBlank()) add(state.subscriptionSummary)
         add(stringResource(R.string.balance_amount, formatMoney(state.balance, state.currencySymbol, state.currencyUnit)))
     }.joinToString(" · ")
-    Card(
+    NetoCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp),
     ) {
-        ArrowPreference(
+        NetoArrowPreference(
             title = state.userEmail.ifBlank { stringResource(R.string.app_name) },
             summary = summaryParts,
             onClick = {
@@ -109,7 +109,7 @@ private fun CommercialAccountHeaderCard(
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_notice),
                         contentDescription = stringResource(R.string.section_announcement),
-                        tint = MiuixTheme.colorScheme.onBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
             },
@@ -138,17 +138,17 @@ private fun SubscriptionBlockedCard(
             else -> R.string.subscription_expired_body
         }
     )
-    Card(
+    NetoCard(
         modifier = Modifier.fillMaxWidth(),
-        insideMargin = PaddingValues(18.dp),
+        contentPadding = PaddingValues(18.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(blockTitle, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            Text(blockDescription, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+            Text(blockDescription, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (state.subscriptionSummary.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Text(state.subscriptionSummary, style = MiuixTheme.textStyles.title2)
+                Text(state.subscriptionSummary, style = MaterialTheme.typography.titleLarge)
             }
             Spacer(Modifier.height(14.dp))
             Button(
@@ -161,7 +161,7 @@ private fun SubscriptionBlockedCard(
                     viewModel.openScreen(target)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColorsPrimary(),
+                colors = ButtonDefaults.buttonColors(),
             ) {
                 Text(stringResource(R.string.subscription_redeem_button))
             }

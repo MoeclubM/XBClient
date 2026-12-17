@@ -16,7 +16,7 @@
 ## 特性
 
 - **面板一体**：登录 / 注册 / 第三方登录，套餐购买与兑换，工单，流量记录，邀请返利，站点公告。
-- **全平台原生 UI**：Android 采用 Jetpack Compose + Miuix，Windows 采用 WinUI 3（.NET 9），Linux Wayland 采用 GTK4 + libadwaita，无 Electron / WebView 壳开销。
+- **全平台原生 UI**：Android 采用 Jetpack Compose + Material 3，Windows 采用 WinUI 3（.NET 9），Linux Wayland 采用 GTK4 + libadwaita，无 Electron / WebView 壳开销。
 - **统一主页与独立会话/规则页**：无页面标题的主页整合连接控制、节点快捷入口、路由模式与可自定义状态卡片；底栏独立提供节点页、会话页（活跃与已关闭连接查看、速率与累计流量、排序筛选、详情复制与断开）和规则页（分流规则检索、路由匹配测试、快捷添加规则与 YAML 规则覆写）。
 - **服务模式 TUN 与分流**：全局、规则或直连模式；Android 支持分应用代理；Windows 采用系统服务模式承载 Wintun TUN（主界面保持普通用户权限运行，首次开启按需单次安装服务）；Linux Wayland 支持系统代理与 TUN 双接管及系统托盘。
 - **协议齐全**：Flux、Sudoku、AnyTLS、Hysteria2、Trojan、VLESS、VMess、Mieru、Naive、TUIC、Shadowsocks，以及 HTTP / SOCKS5。

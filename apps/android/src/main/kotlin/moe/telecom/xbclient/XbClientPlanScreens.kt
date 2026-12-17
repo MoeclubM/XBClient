@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,14 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import moe.telecom.neto.sdk.NetoCard
 
 @Composable
 internal fun PlansScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
@@ -44,13 +44,13 @@ internal fun PlansScreen(state: XbClientUiState, viewModel: XbClientViewModel) {
     if (state.plansLoading) {
         Text(
             stringResource(R.string.plans_loading),
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 28.dp)
         )
     } else if (state.plans.isEmpty()) {
         Text(
             stringResource(R.string.plans_empty),
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 28.dp)
         )
     } else {
@@ -82,35 +82,33 @@ private fun PlanRow(
     onOpenPayment: () -> Unit,
     onBalancePurchase: (PlanPrice) -> Unit
 ) {
-    Card(
+    NetoCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .animateContentSize(animationSpec = tween(180)),
-        insideMargin = PaddingValues(18.dp),
-        pressFeedbackType = if (paymentEnabled) PressFeedbackType.Sink else PressFeedbackType.None,
-        showIndication = paymentEnabled,
+        contentPadding = PaddingValues(18.dp),
         onClick = if (paymentEnabled) onOpenPayment else null
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text(plan.name, style = MiuixTheme.textStyles.title2)
+                Text(plan.name, style = MaterialTheme.typography.titleLarge)
                 if (plan.transferEnable > 0.0) {
                     Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.plan_traffic, formatTrafficGb(plan.transferEnable)), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(stringResource(R.string.plan_traffic, formatTrafficGb(plan.transferEnable)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (paymentEnabled || plan.prices.isEmpty()) {
                 Spacer(Modifier.width(12.dp))
-                Card(
-                    colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.secondaryContainer),
-                    cornerRadius = 50.dp,
-                    insideMargin = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+                NetoCard(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    shape = RoundedCornerShape(50.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
                 ) {
                     Text(
                         planPriceText(plan, currencySymbol, currencyUnit, noPriceText),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSecondaryContainer
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
             }
@@ -118,7 +116,7 @@ private fun PlanRow(
         val content = plan.content.trim()
         if (content.isNotEmpty() && !content.startsWith("[") && !content.startsWith("{")) {
             Spacer(Modifier.height(12.dp))
-            Text(content, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+            Text(content, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!paymentEnabled && plan.prices.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
@@ -147,35 +145,35 @@ internal fun RewardAdSection(
         return
     }
     val logs = state.adRewardLogs.filter { it.scene == scene }
-    Card(
+    NetoCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .padding(bottom = 18.dp)
             .animateContentSize(animationSpec = tween(180)),
-        insideMargin = PaddingValues(18.dp)
+        contentPadding = PaddingValues(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Card(
-                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.primaryContainer),
-                cornerRadius = 18.dp,
+            NetoCard(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.size(50.dp),
-                insideMargin = PaddingValues(0.dp)
+                contentPadding = PaddingValues(0.dp)
             ) {
                 Box(Modifier.fillMaxWidth().height(50.dp), contentAlignment = Alignment.Center) {
                     Image(
                         painter = painterResource(R.drawable.ic_gift),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onPrimaryContainer),
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer),
                         modifier = Modifier.size(26.dp)
                     )
                 }
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MiuixTheme.textStyles.title2)
+                Text(title, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(4.dp))
-                Text(description, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -189,31 +187,31 @@ internal fun RewardAdSection(
         if (logs.isNotEmpty()) {
             val visibleLogs = logs.take(3)
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.reward_recent), style = MiuixTheme.textStyles.title2)
+            Text(stringResource(R.string.reward_recent), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             for ((index, log) in visibleLogs.withIndex()) {
                 val statusColor = when (log.status) {
-                    "credited" -> MiuixTheme.colorScheme.primary
-                    "failed" -> MiuixTheme.colorScheme.error
-                    else -> MiuixTheme.colorScheme.secondary
+                    "credited" -> MaterialTheme.colorScheme.primary
+                    "failed" -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.secondary
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
-                        Text(log.rewardContent, style = MiuixTheme.textStyles.title2)
+                        Text(log.rewardContent, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(2.dp))
-                        Text(formatUnixTime(log.createdAt), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                        Text(formatUnixTime(log.createdAt), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (log.status == "failed" && log.error.isNotEmpty()) {
-                            Text(log.error, color = MiuixTheme.colorScheme.error)
+                            Text(log.error, color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    Card(
-                        colors = CardDefaults.defaultColors(color = statusColor.copy(alpha = 0.12f)),
-                        cornerRadius = 50.dp,
-                        insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    NetoCard(
+                        colors = CardDefaults.cardColors(containerColor = statusColor.copy(alpha = 0.12f)),
+                        shape = RoundedCornerShape(50.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
                             rewardStatusText(log.status),
-                            style = MiuixTheme.textStyles.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = statusColor
                         )
                     }

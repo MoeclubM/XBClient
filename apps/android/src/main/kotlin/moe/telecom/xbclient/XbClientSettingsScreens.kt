@@ -3,6 +3,8 @@ package moe.telecom.xbclient
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -11,15 +13,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import moe.telecom.neto.sdk.NetoArrowPreference
+import moe.telecom.neto.sdk.NetoDropdownPreference
 import moe.telecom.neto.sdk.NetoPreferenceCard
+import moe.telecom.neto.sdk.NetoSectionTitle
 import moe.telecom.neto.sdk.NetoSettingsPane
 import moe.telecom.neto.sdk.NetoSnapshot
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import moe.telecom.neto.sdk.NetoSwitchPreference
 
 @Composable
 internal fun SettingsScreen(
@@ -43,28 +43,28 @@ internal fun SettingsScreen(
                 if (code.isEmpty()) stringResource(R.string.language_system) else label
             }
             val selectedLangIdx = LanguageOptions.indexOfFirst { it.first == state.appLanguage }.coerceAtLeast(0)
-            OverlayDropdownPreference(
+            NetoDropdownPreference(
                 title = stringResource(R.string.setting_language),
                 summary = languageLabels[selectedLangIdx],
                 items = languageLabels,
                 selectedIndex = selectedLangIdx,
                 onSelectedIndexChange = { viewModel.setAppLanguage(LanguageOptions[it].first) },
             )
-            SwitchPreference(
+            NetoSwitchPreference(
                 title = stringResource(R.string.setting_theme_blur),
                 checked = state.enableBlur,
                 onCheckedChange = viewModel::setEnableBlur,
             )
-            SwitchPreference(
+            NetoSwitchPreference(
                 title = stringResource(R.string.setting_theme_floating_bar),
                 checked = state.floatingBottomBar,
                 onCheckedChange = viewModel::setFloatingBottomBar,
             )
         },
         extraFooterSlot = {
-            SmallTitle(stringResource(R.string.section_about))
+            NetoSectionTitle(stringResource(R.string.section_about))
             NetoPreferenceCard {
-                ArrowPreference(
+                NetoArrowPreference(
                     title = stringResource(R.string.app_name),
                     summary = when {
                         state.checkingUpdate -> "正在检查更新…"
@@ -86,9 +86,9 @@ internal fun SettingsScreen(
                     R.string.about_source_code to "https://github.com/MoeclubM/XBClient",
                 ).filter { it.second.isNotEmpty() }
                 for ((label, url) in links) {
-                    ArrowPreference(title = stringResource(label), onClick = { BrowserOpener.open(context, url) })
+                    NetoArrowPreference(title = stringResource(label), onClick = { BrowserOpener.open(context, url) })
                 }
-                ArrowPreference(
+                NetoArrowPreference(
                     title = stringResource(R.string.about_open_source_licenses),
                     onClick = { viewModel.openScreen(PassScreen.OPEN_SOURCE_LICENSES) },
                 )
@@ -114,8 +114,8 @@ internal fun OpenSourceLicensesScreen(modifier: Modifier = Modifier) {
             Panel {
                 Text(
                     licenses,
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

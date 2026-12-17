@@ -174,12 +174,7 @@ License: https://www.apache.org/licenses/LICENSE-2.0
 - org.jspecify:jspecify
 - org.yaml:snakeyaml
 - top.yukonga.miuix.kmp:miuix-blur-android
-- top.yukonga.miuix.kmp:miuix-core-android
-- top.yukonga.miuix.kmp:miuix-icons-android
-- top.yukonga.miuix.kmp:miuix-preference-android
 - top.yukonga.miuix.kmp:miuix-shader-android
-- top.yukonga.miuix.kmp:miuix-squircle-android
-- top.yukonga.miuix.kmp:miuix-ui-android
 
 BSD-3-Clause
 License: https://opensource.org/license/bsd-3-clause
