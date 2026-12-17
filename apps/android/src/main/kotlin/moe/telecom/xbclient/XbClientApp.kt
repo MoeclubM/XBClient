@@ -465,7 +465,7 @@ private fun MainShell(state: XbClientUiState, viewModel: XbClientViewModel, back
                                 state = state,
                                 viewModel = viewModel,
                                 extraBottom = extraBottom,
-                                pullToRefreshEnabled = screen.supportsPullToRefreshBox() && screen == visibleScreen,
+                                pullToRefreshEnabled = screen.supportsPullToRefresh() && screen == visibleScreen,
                             )
                         }
                     }
