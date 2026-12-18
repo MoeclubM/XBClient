@@ -21,7 +21,7 @@ edition = "2024"
 license = "Apache-2.0"
 
 [workspace.dependencies]
-aerion = { git = "https://github.com/MoeclubM/Aerion.git", rev = "b12ed92ee198d6d1ac7ec070f9f66825ce2979db", default-features = false }
+aerion = { git = "https://github.com/MoeclubM/Aerion.git", rev = "f5c1db1df162f6246e4ca0fe5eafd590dee063db", default-features = false }
 anyhow = "1.0.104"
 base64 = "0.22.1"
 log = "0.4.34"

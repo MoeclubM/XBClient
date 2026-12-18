@@ -31,7 +31,7 @@ dependencies = [
 [[package]]
 name = "aerion"
 version = "0.1.0"
-source = "git+https://github.com/MoeclubM/Aerion.git?rev=b12ed92ee198d6d1ac7ec070f9f66825ce2979db#b12ed92ee198d6d1ac7ec070f9f66825ce2979db"
+source = "git+https://github.com/MoeclubM/Aerion.git?rev=f5c1db1df162f6246e4ca0fe5eafd590dee063db#f5c1db1df162f6246e4ca0fe5eafd590dee063db"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
